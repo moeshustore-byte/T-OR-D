@@ -893,15 +893,41 @@
         let isPreviewSandbox = false;
         let localChannel = null;
 
-        // Detect restricted preview sandboxes (such as Canvas) where external WebSockets are blocked
+        // Explicit STUN servers so P2P connects reliably across Wi-Fi & 4G/5G mobile data
+        const PEER_OPTIONS = {
+            debug: 1,
+            pingInterval: 5000,
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' }
+                ]
+            }
+        };
+
+        // Detect restricted preview sandboxes (such as Canvas) BEFORE wrapping WebSocket
+        const NATIVE_WS_BLOCKS_EXTERNAL = (() => {
+            try {
+                return typeof window.WebSocket === 'function' &&
+                    Function.prototype.toString.call(window.WebSocket).includes('Canvas');
+            } catch (e) {
+                return false;
+            }
+        })();
+
         function isCanvasOrRestrictedSandbox() {
             try {
                 const proto = window.location.protocol;
-                const host = window.location.hostname || '';
+                const host = (window.location.hostname || '').toLowerCase();
+                // Always allow standard live web hosts like GitHub Pages or localhost
+                if (host.endsWith('.github.io') || host === 'localhost' || host === '127.0.0.1') {
+                    return false;
+                }
                 if (proto === 'about:' || proto === 'blob:' || proto === 'data:') return true;
                 if (!host || window.origin === 'null') return true;
                 if (/(usercontent\.goog|googleusercontent\.com)$/i.test(host)) return true;
-                if (typeof window.WebSocket === 'function' && window.WebSocket.toString().includes('Canvas')) return true;
+                if (NATIVE_WS_BLOCKS_EXTERNAL) return true;
             } catch (e) {
                 return true;
             }
@@ -911,6 +937,7 @@
         // Guard WebSocket constructor so unexpected sandbox blocks never throw uncaught SecurityErrors
         (function installSafeWebSocketGuard() {
             try {
+                if (!isCanvasOrRestrictedSandbox()) return;
                 const NativeWebSocket = window.WebSocket;
                 if (typeof NativeWebSocket !== 'function') return;
 
@@ -920,9 +947,8 @@
                             ? new NativeWebSocket(url, protocols)
                             : new NativeWebSocket(url);
                     } catch (err) {
-                        if (err && (err.name === 'SecurityError' || String(err.message).includes('Canvas'))) {
+                        if (err && err.name === 'SecurityError') {
                             setTimeout(() => enableLocalFallback(currentRoomId || generateRandomCode()), 0);
-                            // Return an inert closed socket stub so PeerJS exits cleanly without throwing
                             return {
                                 url,
                                 readyState: 3,
@@ -1109,7 +1135,7 @@
             // Step 1: Attempt to claim the deterministic Host Peer ID for this room code
             let candidatePeer;
             try {
-                candidatePeer = new Peer(targetHostPeerId, { debug: 0 });
+                candidatePeer = new Peer(targetHostPeerId, PEER_OPTIONS);
             } catch (err) {
                 enableLocalFallback(currentRoomId);
                 return;
@@ -1120,9 +1146,17 @@
                 if (isPreviewSandbox) return;
                 // No one else owns this room ID yet, so this device is the Host
                 isRoomHost = true;
+                const notice = document.getElementById('sandboxNotice');
+                if (notice) notice.classList.add('hidden');
                 document.getElementById('currentUserIdDisplay').textContent = `Host (${currentRoomId})`;
                 setSyncBadge('مضيف الغرفة (متصل) ●', 'emerald');
                 updateConnectedPeersUI(1);
+            });
+
+            candidatePeer.on('disconnected', () => {
+                if (!isPreviewSandbox && candidatePeer && !candidatePeer.destroyed) {
+                    try { candidatePeer.reconnect(); } catch (e) {}
+                }
             });
 
             candidatePeer.on('connection', (conn) => {
@@ -1179,7 +1213,7 @@
 
             let guestPeer;
             try {
-                guestPeer = new Peer({ debug: 0 });
+                guestPeer = new Peer(undefined, PEER_OPTIONS);
             } catch (err) {
                 enableLocalFallback(currentRoomId);
                 return;
@@ -1188,8 +1222,10 @@
 
             guestPeer.on('open', (myGuestId) => {
                 if (isPreviewSandbox) return;
+                const notice = document.getElementById('sandboxNotice');
+                if (notice) notice.classList.add('hidden');
                 document.getElementById('currentUserIdDisplay').textContent = myGuestId;
-                const conn = guestPeer.connect(targetHostPeerId, { reliable: true });
+                const conn = guestPeer.connect(targetHostPeerId, { reliable: true, serialization: 'json' });
                 hostConnection = conn;
 
                 conn.on('open', () => {
@@ -1218,10 +1254,12 @@
                         }
                     }, 1800);
                 });
+            });
 
-                conn.on('error', () => {
-                    setSyncBadge('تعذر الوصول للمضيف', 'rose');
-                });
+            guestPeer.on('disconnected', () => {
+                if (!isPreviewSandbox && guestPeer && !guestPeer.destroyed) {
+                    try { guestPeer.reconnect(); } catch (e) {}
+                }
             });
 
             guestPeer.on('error', (err) => {
@@ -1396,7 +1434,12 @@
 
         function enterGame(mode) {
             document.getElementById('ageModal').classList.add('hidden');
-            setFilter(mode);
+            // Only change & broadcast filter if we are the Host (avoid overwriting Host state when a Guest clicks enter)
+            if (isRoomHost || (!hostConnection && !peer)) {
+                setFilter(mode);
+            } else if (mode === 'fun' && activeFilter === 'all') {
+                setFilter(mode);
+            }
             showToast(mode === 'all' ? '🔥 تم تفعيل الحزمة الكاملة (248 بطاقة +18)' : '🎭 تم تفعيل الوضع المرح');
         }
 
