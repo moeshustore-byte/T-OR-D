@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truth or Dare | حزمة بطاقات صراحة أم جرأة (+18)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- PeerJS (WebRTC P2P Sync - No Database Required for GitHub Pages) -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <!-- Google Fonts: Cairo & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Poppins:wght@700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --truth-primary: #06b6d4;
+            --truth-secondary: #3b82f6;
+            --truth-dark: #0f172a;
+            --dare-primary: #f43f5e;
+            --dare-secondary: #f97316;
+            --spicy-glow: #ec4899;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0b0714;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(244, 63, 94, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.1) 0%, transparent 60%);
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .font-en {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Physical Deck Stack Effect */
+        .deck-stack-truth {
+            box-shadow: 
+                0 6px 0 -2px #0284c7,
+                0 12px 0 -4px #0369a1,
+                0 18px 0 -6px #075985,
+                0 25px 35px -5px rgba(6, 182, 212, 0.45);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .deck-stack-truth:hover {
+            transform: translateY(-8px) rotate(1.5deg);
+            box-shadow: 
+                0 10px 0 -2px #0284c7,
+                0 18px 0 -4px #0369a1,
+                0 25px 0 -6px #075985,
+                0 32px 45px -5px rgba(6, 182, 212, 0.65);
+        }
+
+        .deck-stack-dare {
+            box-shadow: 
+                0 6px 0 -2px #e11d48,
+                0 12px 0 -4px #be123c,
+                0 18px 0 -6px #9f1239,
+                0 25px 35px -5px rgba(244, 63, 94, 0.45);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .deck-stack-dare:hover {
+            transform: translateY(-8px) rotate(-1.5deg);
+            box-shadow: 
+                0 10px 0 -2px #e11d48,
+                0 18px 0 -4px #be123c,
+                0 25px 0 -6px #9f1239,
+                0 32px 45px -5px rgba(244, 63, 94, 0.65);
+        }
+
+        /* 3D Card Flip Animation */
+        .perspective-container {
+            perspective: 1400px;
+        }
+        .card-3d {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .card-3d.flipped {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.75rem;
+        }
+        .card-back {
+            transform: rotateY(0deg);
+        }
+        .card-front {
+            transform: rotateY(180deg);
+        }
+
+        /* Card Pattern Overlay */
+        .card-pattern {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.5px, transparent 1.5px);
+            background-size: 18px 18px;
+        }
+
+        /* Pop-in animation */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.88) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #130d21;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b2d54;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ec4899;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rose-500 selection:text-white pb-16">
+
+    <!-- Age / Content Notice Modal (Dismissible) -->
+    <div id="ageModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="bg-[#181128] border-2 border-rose-500/60 rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-[0_0_50px_rgba(244,63,94,0.3)] animate-pop">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center text-2xl font-black font-en shadow-lg">
+                +18
+            </div>
+            <h2 class="text-2xl font-black text-white mb-2">حزمة بطاقات جريئة وللبالغين</h2>
+            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                تحتوي هذه اللعبة على مستويات متعددة تشمل بطاقات مرحة وعامة، بالإضافة إلى <span class="text-rose-400 font-bold">محتوى جنسي صريح وجريء (+18)</span> مخصص للبالغين والأزواج. يمكنك التحكم في مستوى الجرأة أو فلترة البطاقات في أي وقت من أعلى الشاشة.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="enterGame('all')" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-orange-500 hover:brightness-110 text-white font-extrabold shadow-lg shadow-rose-500/30 transition active:scale-95">
+                    دخول بكامل الجرأة (+18) 🔥
+                </button>
+                <button onclick="enterGame('fun')" class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition active:scale-95 text-sm">
+                    الوضع المرح فقط 🎭
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/95 border border-pink-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold flex items-center gap-2">
+        <span id="toastText"></span>
+    </div>
+
+    <!-- Multiplayer Room / Link Sync Modal -->
+    <div id="roomModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-[#181128] border border-cyan-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-black text-white flex items-center gap-2">
+                    <span>🌐 مزامنة الغرفة مع اللاعبين</span>
+                </h3>
+                <button onclick="toggleRoomModal(false)" class="text-slate-400 hover:text-white p-1 text-xl">✕</button>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                أي شخص يفتح الرابط أو يدخل <span class="text-cyan-400 font-bold">كود الغرفة</span> سيرى نفس البطاقات المسحوبة، الأدوار، النقاط، والبطاقات المخصصة في نفس اللحظة!
+            </p>
+
+            <!-- Sandbox Preview Notice (Only visible inside Canvas / restricted iframes) -->
+            <div id="sandboxNotice" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 leading-relaxed">
+                ℹ️ <strong>وضع المعاينة الآمن (Canvas):</strong> اتصالات WebSocket الخارجية مقيدة داخل نافذة المعاينة هنا، لذا تعمل اللعبة في الوضع المحلي الآن بدون أخطاء. بمجرد رفع الكود على <strong>GitHub Pages</strong> سيعمل اتصال <strong>PeerJS</strong> المباشر بين الأجهزة تلقائياً!
+            </div>
+
+            <!-- Current Room Box -->
+            <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-4 mb-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs text-slate-400 font-bold">كود الغرفة الحالي:</span>
+                    <span id="syncStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">جاري تهيئة P2P...</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 bg-black/40 rounded-xl p-3 border border-cyan-500/30 mb-3">
+                    <span id="modalRoomCode" class="font-en font-black text-2xl tracking-widest text-cyan-300 select-all">----</span>
+                    <button onclick="copyInviteLink()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-white text-xs font-extrabold shadow transition active:scale-95">
+                        🔗 نسخ رابط الدعوة
+                    </button>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-3 px-1">
+                    <span>الأجهزة المتصلة بالغرفة الآن:</span>
+                    <strong id="connectedPeersCount" class="text-cyan-300 font-black">1 جهاز</strong>
+                </div>
+                <button onclick="createNewRoom()" class="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold border border-white/10 transition">
+                    ✨ إنشاء غرفة خاصة جديدة
+                </button>
+            </div>
+
+            <!-- Join Another Room -->
+            <div class="border-t border-white/10 pt-4">
+                <label class="block text-xs font-bold text-slate-400 mb-2">الانضمام لغرفة صديق عبر الكود:</label>
+                <div class="flex gap-2">
+                    <input id="joinRoomInput" type="text" maxlength="12" placeholder="أدخل كود الغرفة (مثال: DARE99)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-en font-bold uppercase text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                    <button onclick="joinRoomFromInput()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-rose-500 hover:brightness-110 text-white font-extrabold text-xs shadow transition active:scale-95">
+                        انضمام ◀
+                    </button>
+                </div>
+            </div>
+
+            <!-- User ID Display for Multi-user Discoverability -->
+            <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-500 flex items-center justify-between gap-2">
+                <span>معرّف اتصالك:</span>
+                <span id="currentUserIdDisplay" class="font-en text-slate-400 select-all truncate max-w-[230px]">جاري الاتصال...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Custom Card Modal -->
+    <div id="customCardModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-[#181128] border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-black text-white">إضافة بطاقة جديدة للحزمة 🃏</h3>
+                <button onclick="toggleCustomModal(false)" class="text-slate-400 hover:text-white p-1 text-xl">✕</button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1.5">نوع البطاقة</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="typeTruthBtn" onclick="selectCustomType('truth')" class="py-2.5 rounded-xl font-bold border-2 border-cyan-400 bg-cyan-500/20 text-cyan-300 transition">
+                            TRUTH | صراحة
+                        </button>
+                        <button id="typeDareBtn" onclick="selectCustomType('dare')" class="py-2.5 rounded-xl font-bold border-2 border-slate-700 bg-slate-800/50 text-slate-400 transition">
+                            DARE | جرأة
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1.5">مستوى البطاقة</label>
+                    <select id="customLevel" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-bold focus:outline-none focus:border-pink-500">
+                        <option value="spicy">🔥 حار وصريح (+18)</option>
+                        <option value="bold">⚡ جريء ومحرج</option>
+                        <option value="fun">🎭 مرح وتحديات</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1.5">نص السؤال أو التحدي</label>
+                    <textarea id="customText" rows="3" placeholder="اكتب سؤالاً جريئاً أو تحدياً صريحاً هنا..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3.5 text-white placeholder-slate-500 focus:outline-none focus:border-pink-500"></textarea>
+                </div>
+                <button onclick="saveCustomCard()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-600 to-rose-500 hover:brightness-110 text-white font-extrabold shadow-lg transition">
+                    إضافة إلى حزمة اللعب +
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navigation -->
+    <header class="border-b border-white/10 bg-[#0f0a1c]/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="flex -space-x-2 rtl:space-x-reverse">
+                    <span class="w-9 h-11 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center font-en font-black text-white text-sm shadow-md -rotate-6 border border-white/30">T</span>
+                    <span class="w-9 h-11 rounded-lg bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center font-en font-black text-white text-sm shadow-md rotate-6 border border-white/30">D</span>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-black tracking-tight flex items-center gap-2">
+                        <span>صراحة أم جرأة</span>
+                        <span class="text-[11px] font-en font-black px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/40">+18 DECK</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">حزمة البطاقات الجريئة للعب الجماعي</p>
+                </div>
+            </div>
+
+            <!-- Main Mode Tabs -->
+            <div class="flex items-center bg-slate-900/90 p-1 rounded-2xl border border-white/10">
+                <button id="tabPlay" onclick="switchView('play')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md transition">
+                    🎲 طاولة اللعب
+                </button>
+                <button id="tabDeck" onclick="switchView('deck')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+                    🃏 استعراض الحزمة (<span id="totalCardsBadge">0</span>)
+                </button>
+            </div>
+
+            <!-- Multiplayer Sync & Custom Card Actions -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleRoomModal(true)" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs sm:text-sm font-extrabold text-cyan-300 flex items-center gap-2 transition active:scale-95">
+                    <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>غرفة: <strong id="headerRoomCode" class="font-en tracking-wider">----</strong></span>
+                </button>
+                <button onclick="copyInviteLink()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-xs sm:text-sm font-extrabold text-white shadow transition active:scale-95" title="انسخ الرابط وأرسله للاعبين">
+                    🔗 مشاركة الرابط
+                </button>
+                <button onclick="toggleCustomModal(true)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-bold text-white flex items-center gap-1 transition active:scale-95">
+                    <span>+ بطاقة</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto px-4 pt-6">
+
+        <!-- Category / Intensity Filter Bar -->
+        <section class="mb-6 bg-[#161026]/90 border border-white/10 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-300">
+                <span class="text-pink-400">🔥 فلتر الجرأة:</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 flex-1 justify-end">
+                <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-950 shadow transition">
+                    الكل (مختلط 🎲)
+                </button>
+                <button onclick="setFilter('spicy')" id="filter-spicy" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">
+                    🔥 جنسي صريح (+18)
+                </button>
+                <button onclick="setFilter('bold')" id="filter-bold" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 transition">
+                    ⚡ جريء واعترافات
+                </button>
+                <button onclick="setFilter('fun')" id="filter-fun" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition">
+                    🎭 مرح وتقليد
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 1: PLAY GAME MODE ==================== -->
+        <div id="viewPlay" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left/Right Panel: Players & Scoreboard (4 cols on desktop) -->
+            <aside class="lg:col-span-4 bg-[#150f24]/95 border border-white/10 rounded-3xl p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-black flex items-center gap-2">
+                        <span>👥 اللاعبون والأدوار</span>
+                    </h2>
+                    <button onclick="pickRandomPlayer()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/30 transition" title="اختيار لاعب عشوائي">
+                        قرعة عشوائية 🎯
+                    </button>
+                </div>
+
+                <!-- Add Player Input -->
+                <form onsubmit="addPlayer(event)" class="flex gap-2 mb-4">
+                    <input id="playerInput" type="text" maxlength="18" placeholder="اسم اللاعب الجديد..." class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pink-500">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-rose-500 hover:brightness-110 text-white font-extrabold text-sm shadow transition active:scale-95">
+                        إضافة
+                    </button>
+                </form>
+
+                <!-- Active Turn Banner -->
+                <div class="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-indigo-950 via-purple-950 to-rose-950 border border-pink-500/30 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] text-pink-300 font-bold block">الدور الحالي على:</span>
+                        <span id="currentTurnName" class="text-lg font-black text-white">اللاعب 1</span>
+                    </div>
+                    <button onclick="nextTurn()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition">
+                        التالي ⏭️
+                    </button>
+                </div>
+
+                <!-- Players List -->
+                <div id="playersList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                    <!-- Populated via JS -->
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                    <span>النقاط تُحتسب عند تنفيذ البطاقة</span>
+                    <button onclick="resetScores()" class="text-rose-400 hover:underline font-bold">تصفير النقاط</button>
+                </div>
+            </aside>
+
+            <!-- Center Game Arena: Decks & Active Drawn Card (8 cols on desktop) -->
+            <section class="lg:col-span-8 bg-[#150f24]/90 border border-white/10 rounded-3xl p-5 sm:p-8 shadow-2xl min-h-[540px] flex flex-col justify-between relative overflow-hidden">
+                
+                <!-- Decorative Box Header -->
+                <div class="text-center mb-6">
+                    <p id="arenaPrompt" class="text-sm sm:text-base font-bold text-slate-300">
+                        اسحب بطاقة <span class="text-cyan-400 font-black">TRUTH (صراحة)</span> أو بطاقة <span class="text-rose-400 font-black">DARE (جرأة)</span> لبدء التحدي!
+                    </p>
+                </div>
+
+                <!-- STATE A: TWO DECK PACKS SIDE BY SIDE -->
+                <div id="decksContainer" class="my-auto py-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-7 max-w-xl mx-auto px-2">
+                        
+                        <!-- TRUTH DECK PACK -->
+                        <button onclick="drawCard('truth')" class="group text-right focus:outline-none">
+                            <div class="deck-stack-truth relative aspect-[3/4.2] w-full max-w-[240px] mx-auto rounded-[1.75rem] bg-gradient-to-br from-cyan-400 via-blue-600 to-indigo-800 p-1.5 cursor-pointer select-none">
+                                <div class="h-full w-full rounded-[1.45rem] border-2 border-white/35 card-pattern flex flex-col justify-between p-5 relative overflow-hidden">
+                                    <!-- Top Corner -->
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-en font-black text-xs tracking-widest uppercase px-2.5 py-1 rounded-full bg-black/30 text-cyan-200 border border-white/20">PACK 01</span>
+                                        <span id="truthCountLabel" class="text-xs font-bold text-white/90 bg-black/25 px-2 py-0.5 rounded-md">30 كرت</span>
+                                    </div>
+
+                                    <!-- Center Bold Icon & Title -->
+                                    <div class="my-auto text-center">
+                                        <div class="w-20 h-20 mx-auto mb-3 rounded-3xl bg-white/15 backdrop-blur-sm border-2 border-white/40 flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                                            <!-- Eye / Truth SVG -->
+                                            <svg class="w-11 h-11 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                            </svg>
+                                        </div>
+                                        <h3 class="font-en font-black text-3xl tracking-wider text-white drop-shadow">TRUTH</h3>
+                                        <p class="text-xl font-black text-cyan-100 -mt-1">صـراحـة</p>
+                                    </div>
+
+                                    <!-- Bottom Label -->
+                                    <div class="text-center">
+                                        <span class="inline-block w-full py-2 rounded-xl bg-black/30 text-white text-xs font-extrabold border border-white/15 group-hover:bg-white group-hover:text-blue-700 transition">
+                                            اسحب بطاقة صراحة 👆
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </button>
+
+                        <!-- DARE DECK PACK -->
+                        <button onclick="drawCard('dare')" class="group text-right focus:outline-none">
+                            <div class="deck-stack-dare relative aspect-[3/4.2] w-full max-w-[240px] mx-auto rounded-[1.75rem] bg-gradient-to-br from-rose-500 via-pink-600 to-orange-600 p-1.5 cursor-pointer select-none">
+                                <div class="h-full w-full rounded-[1.45rem] border-2 border-white/35 card-pattern flex flex-col justify-between p-5 relative overflow-hidden">
+                                    <!-- Top Corner -->
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-en font-black text-xs tracking-widest uppercase px-2.5 py-1 rounded-full bg-black/30 text-rose-200 border border-white/20">PACK 02</span>
+                                        <span id="dareCountLabel" class="text-xs font-bold text-white/90 bg-black/25 px-2 py-0.5 rounded-md">30 كرت</span>
+                                    </div>
+
+                                    <!-- Center Bold Icon & Title -->
+                                    <div class="my-auto text-center">
+                                        <div class="w-20 h-20 mx-auto mb-3 rounded-3xl bg-white/15 backdrop-blur-sm border-2 border-white/40 flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                                            <!-- Flame / Dare SVG -->
+                                            <svg class="w-11 h-11 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                                            </svg>
+                                        </div>
+                                        <h3 class="font-en font-black text-3xl tracking-wider text-white drop-shadow">DARE</h3>
+                                        <p class="text-xl font-black text-orange-100 -mt-1">جــرأة</p>
+                                    </div>
+
+                                    <!-- Bottom Label -->
+                                    <div class="text-center">
+                                        <span class="inline-block w-full py-2 rounded-xl bg-black/30 text-white text-xs font-extrabold border border-white/15 group-hover:bg-white group-hover:text-rose-600 transition">
+                                            اسحب بطاقة جرأة 🔥
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </button>
+
+                    </div>
+
+                    <!-- Random Choice Button -->
+                    <div class="text-center mt-8">
+                        <button onclick="drawRandomCard()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:brightness-110 text-white font-black text-sm shadow-lg shadow-pink-600/25 transition active:scale-95 inline-flex items-center gap-2">
+                            <span>🎲 اسحب لي عشوائياً (حظك نصيبك!)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STATE B: ACTIVE DRAWN CARD (3D FLIP) -->
+                <div id="activeCardStage" class="hidden my-auto flex-col items-center justify-center py-2">
+                    <div class="perspective-container w-full max-w-[310px] sm:max-w-[340px] aspect-[3/4.2] mx-auto mb-6">
+                        <div id="drawnCard3D" class="card-3d">
+                            
+                            <!-- Back Face (briefly visible during flip) -->
+                            <div id="drawnCardBack" class="card-face card-back bg-gradient-to-br from-slate-800 to-slate-950 border-4 border-white/20 flex items-center justify-center">
+                                <span class="font-en font-black text-3xl text-white/30 tracking-widest">T / D</span>
+                            </div>
+
+                            <!-- Front Face (The Actual Playable Card) -->
+                            <div id="drawnCardFront" class="card-face card-front p-2 shadow-2xl">
+                                <div class="h-full w-full rounded-[1.4rem] border-2 border-white/40 card-pattern flex flex-col justify-between p-6 relative overflow-hidden">
+                                    
+                                    <!-- Card Top Header -->
+                                    <div class="flex items-center justify-between z-10">
+                                        <div>
+                                            <span id="cardEnTitle" class="font-en font-black text-2xl tracking-wider text-white block leading-none">TRUTH</span>
+                                            <span id="cardArTitle" class="text-sm font-extrabold text-white/90">بطاقة صراحة</span>
+                                        </div>
+                                        <span id="cardCategoryBadge" class="px-3 py-1 rounded-full text-xs font-black bg-black/35 text-white border border-white/25 backdrop-blur-sm">
+                                            🔥 +18
+                                        </span>
+                                    </div>
+
+                                    <!-- Card Center Icon + Prompt Text -->
+                                    <div class="my-auto text-center z-10 py-3">
+                                        <div id="cardIconBox" class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-white/20 border border-white/40 flex items-center justify-center text-2xl shadow-inner">
+                                            🔥
+                                        </div>
+                                        <p id="cardPromptText" class="text-lg sm:text-xl font-black text-white leading-relaxed drop-shadow-sm">
+                                            نص السؤال أو التحدي يظهر هنا
+                                        </p>
+                                    </div>
+
+                                    <!-- Card Footer Branding -->
+                                    <div class="flex items-center justify-between text-[11px] font-bold text-white/75 border-t border-white/20 pt-3 z-10">
+                                        <span id="cardTargetPlayer">للاعب: أحمد</span>
+                                        <span class="font-en tracking-widest uppercase">TRUTH OR DARE</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Card Action Controls -->
+                    <div class="flex flex-wrap items-center justify-center gap-3 w-full max-w-md">
+                        <button onclick="completeTurn(true)" class="flex-1 min-w-[140px] py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition active:scale-95">
+                            ✅ نفّذ بجرأة (+1 نقطة)
+                        </button>
+                        <button onclick="completeTurn(false)" class="py-3.5 px-4 rounded-2xl bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-500/40 font-bold text-sm transition active:scale-95">
+                            🐔 انسحب / عقاب
+                        </button>
+                        <button onclick="redrawSameType()" class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-sm transition active:scale-95" title="تغيير البطاقة">
+                            🔄 تبديل
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bottom Quick Stats -->
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                    <span id="playedCounter">البطاقات المسحوبة في الجلسة: 0</span>
+                    <button onclick="backToDecks()" id="backToDecksBtn" class="hidden text-cyan-400 hover:underline font-bold">
+                        ↩ العودة لحزم البطاقات
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== VIEW 2: VISUAL CARD PACK GALLERY ==================== -->
+        <div id="viewDeck" class="hidden">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#150f24]/90 border border-white/10 rounded-3xl p-5">
+                <div>
+                    <h2 class="text-xl font-black text-white">حزمة البطاقات الكاملة الجاهزة للعب 🃏</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">تصميم بصري منفصل لبطاقات <span class="text-cyan-400 font-bold">TRUTH</span> وبطاقات <span class="text-rose-400 font-bold">DARE</span> — اضغط على أي بطاقة لتكبيرها ولعبها فوراً.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="setGalleryType('all')" id="gType-all" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900">الكل</button>
+                    <button onclick="setGalleryType('truth')" id="gType-truth" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">TRUTH فقط</button>
+                    <button onclick="setGalleryType('dare')" id="gType-dare" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">DARE فقط</button>
+                </div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div id="deckGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <!-- Rendered dynamically -->
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. CARD DECK DATABASE (248 CARDS: 124 TRUTHS + 124 DARES)
+        // =========================================================================
+        const initialCards = [
+            // --- ORIGINAL 48 CARDS ---
+            { id: 1, type: 'truth', level: 'fun', icon: '😳', text: 'احكِ موقفًا محرجًا جدًا حصل لك أمام الناس ولم تنسه حتى اليوم.' },
+            { id: 2, type: 'dare', level: 'fun', icon: '🎭', text: 'قلّد شخصية مشهورة أو أحد الجالسين معنا الآن لمدة دقيقة كاملة بملامحه وصوته.' },
+            { id: 3, type: 'truth', level: 'bold', icon: '🤥', text: 'اعترف بكذبة قديمة كبيرة كذبتها على شخص قريب منك ولم يكتشفها أحد حتى الآن.' },
+            { id: 4, type: 'dare', level: 'fun', icon: '🗣️', text: 'تحدّث بلهجة عربية مختلفة تمامًا عن لهجتك حتى يحين دورك القادم.' },
+            { id: 5, type: 'truth', level: 'fun', icon: '📱', text: 'ما هو أغرب شيء بحثت عنه في هاتفك خلال الأسبوع الماضي؟' },
+            { id: 6, type: 'dare', level: 'fun', icon: '💃', text: 'قم برقصة عشوائية جريئة لمدة 30 ثانية بدون أي موسيقى!' },
+            { id: 7, type: 'truth', level: 'bold', icon: '💔', text: 'هل سبق وخنت ثقة شريك أو صديق مقرب؟ احكِ ما حدث بصراحة.' },
+            { id: 8, type: 'dare', level: 'bold', icon: '📞', text: 'اتصل بشخص عشوائي من جهات اتصالك وقل له "أنا معجب بك منذ فترة" ثم أغلق!' },
+            { id: 9, type: 'truth', level: 'bold', icon: '👀', text: 'من هو أكثر شخص في هذه الغرفة تجده جذابًا جسديًا ولماذا؟' },
+            { id: 10, type: 'dare', level: 'fun', icon: '🤳', text: 'افتح آخر صورة في ألبوم صور هاتفك واعرضها للجميع لمدة 10 ثوانٍ.' },
+            { id: 11, type: 'truth', level: 'bold', icon: '🕵️', text: 'ما هو السر الذي تخفيه عن عائلتك ولو عرفوه ستقع في ورطة كبيرة؟' },
+            { id: 12, type: 'dare', level: 'bold', icon: '📩', text: 'أعطِ هاتفك للاعب الذي على يمينك ليرسل رسالة نصية واحدة لأي شخص يختاره.' },
+            { id: 13, type: 'truth', level: 'spicy', icon: '🔥', text: 'ما هو أكثر خيال جنسي جريء يثيرك وتتمنى تجربته في السرير ولم تخبر به أحدًا؟' },
+            { id: 14, type: 'truth', level: 'spicy', icon: '💋', text: 'ما هي أكثر منطقة حساسة في جسدك تجعلك تفقد السيطرة فور لمسها أو تقبيلها؟' },
+            { id: 15, type: 'truth', level: 'spicy', icon: '🛏️', text: 'ما هي وضعيتك الجنسية المفضلة التي توصلك لقمة النشوة بسرعة؟' },
+            { id: 16, type: 'truth', level: 'spicy', icon: '😈', text: 'هل سبق ومارست الجنس أو المداعبة في مكان عام أو غير مألوف؟ أين كان ذلك؟' },
+            { id: 17, type: 'truth', level: 'spicy', icon: '👅', text: 'هل تفضّل الجنس الفموي كـ مُعطي أم كـ مُتلقي أكثر؟ واشرح السبب بصراحة.' },
+            { id: 18, type: 'truth', level: 'spicy', icon: '🔞', text: 'ما هو أكثر كلام جريء أو بذيء (Dirty Talk) تحب سماعه في أذنك أثناء العلاقة الحميمة؟' },
+            { id: 19, type: 'truth', level: 'spicy', icon: '💦', text: 'متى كانت آخر مرة مارست فيها العادة السرية وبمن كنت تفكر وقتها بصراحة تامة؟' },
+            { id: 20, type: 'truth', level: 'spicy', icon: '⛓️', text: 'في السرير: هل تميل أكثر لأن تكون المسيطر بالكامل أم الخاضع الذي يتلقى الأوامر؟' },
+            { id: 21, type: 'truth', level: 'spicy', icon: '📸', text: 'هل سبق وأرسلت صورًا عارية (Nudes) أو سجلت فيديو حميمي خاص؟' },
+            { id: 22, type: 'truth', level: 'spicy', icon: '🍑', text: 'ما هو أول جزء في جسد الطرف الآخر يلفت نظرك ويثير شهوتك فورًا؟' },
+            { id: 23, type: 'truth', level: 'spicy', icon: '🎭', text: 'هل سبق ومثّلت الوصول للنشوة (الذروة) مع شريكك فقط لإنهاء العلاقة؟' },
+            { id: 24, type: 'truth', level: 'spicy', icon: '🕯️', text: 'ما رأيك بتجربة الألعاب الزوجية، تقييد اليدين، أو عصب العينين أثناء الجنس؟' },
+            { id: 25, type: 'truth', level: 'spicy', icon: '🍷', text: 'ما هي أطول مدة استمرت فيها علاقة جنسية متواصلة خضتها، وكيف كانت؟' },
+            { id: 26, type: 'truth', level: 'spicy', icon: '👀', text: 'لو كان بإمكانك قضاء ليلة حميمة كاملة بلا قيود مع شخص تعرفه، من سيكون؟' },
+            { id: 27, type: 'truth', level: 'spicy', icon: '👙', text: 'ما هو نوع الملابس الداخلية أو الإغراء البصري الذي يشعل رغبتك الجنسية في ثوانٍ؟' },
+            { id: 28, type: 'truth', level: 'spicy', icon: '⚡', text: 'اذكر شيئًا واحدًا تتمنى أن يفعله شريكك بجسدك الليلة بدون أي خجل.' },
+            { id: 29, type: 'dare', level: 'spicy', icon: '💋', text: 'قبّل رقبة الشريك أو اللاعب المختار ببطء وإثارة لمدة 20 ثانية متواصلة.' },
+            { id: 30, type: 'dare', level: 'spicy', icon: '👕', text: 'اخلع قطعة واحدة من ملابسك الآن وابقَ بدونها حتى نهاية الجولة القادمة!' },
+            { id: 31, type: 'dare', level: 'spicy', icon: '🔥', text: 'اقترب من أذن الطرف الآخر واهمس له بأكثر جملة جنسية صريحة ومثيرة تخطر ببالك.' },
+            { id: 32, type: 'dare', level: 'spicy', icon: '💆', text: 'قدّم مساجًا حسيًا وجريئًا للفخذين أو الكتفين للطرف الآخر لمدة دقيقة كاملة.' },
+            { id: 33, type: 'dare', level: 'spicy', icon: '👅', text: 'مرّر شفتيك أو لسانك ببطء من معصم الشريك حتى رقبته مع التواصل البصري.' },
+            { id: 34, type: 'dare', level: 'spicy', icon: '🔥', text: 'اجلس في حضن الشريك وجهاً لوجه لمدة دقيقتين كاملتين دون أن تبتعد!' },
+            { id: 35, type: 'dare', level: 'spicy', icon: '💃', text: 'قدّم رقصة إغراء جريئة (Lap Dance) لمدة 30 ثانية أمام الشريك.' },
+            { id: 36, type: 'dare', level: 'spicy', icon: '🙈', text: 'اعصب عينيك ودع الطرف الآخر يقبّلك أو يلمسك في 3 أماكن يختارها هو وتخمنها.' },
+            { id: 37, type: 'dare', level: 'spicy', icon: '🍓', text: 'ضع قطعة ثلج أو حلوى في فمك ومررها على رقبة أو شفتي الشريك حتى تذوب.' },
+            { id: 38, type: 'dare', level: 'spicy', icon: '🎙️', text: 'قلّد صوت آهاتك وتنفسك الحقيقي في لحظة الذروة الجنسية لمدة 5 ثوانٍ بجرأة!' },
+            { id: 39, type: 'dare', level: 'spicy', icon: '💋', text: 'قبلة فرنسية عميقة وحارة (French Kiss) مع الشريك لمدة 30 ثانية بدون توقف.' },
+            { id: 40, type: 'dare', level: 'spicy', icon: '🤲', text: 'دع الشريك يضع يديه تحت ملابسك لمدة 20 ثانية في المكان الذي يختاره.' },
+            { id: 41, type: 'dare', level: 'spicy', icon: '🛏️', text: 'اشرح ومثّل بحركة جسدك الوضعية الحميمية التي ترغب بتجربتها الليلة.' },
+            { id: 42, type: 'dare', level: 'spicy', icon: '📱', text: 'أرسل لشريكك الآن رسالة صوتية همساً تصف فيها بالتفصيل ماذا تريد أن تفعل بجسده.' },
+            { id: 43, type: 'dare', level: 'spicy', icon: '🫦', text: 'عضّ الشفة السفلية للشريك بلطف وإغراء مع تثبيت يديه خلف ظهره لـ 15 ثانية.' },
+            { id: 44, type: 'dare', level: 'spicy', icon: '🩳', text: 'اكشف عن لون ونوع ملابسك الداخلية الحالية أمام اللاعبين أو الشريك!' },
+            { id: 45, type: 'truth', level: 'fun', icon: '😂', text: 'ما هي أغبى حجة اخترعتها للهروب من موعد أو عزيمة؟' },
+            { id: 46, type: 'dare', level: 'bold', icon: '🧊', text: 'ضع مكعب ثلج داخل ملابسك من الخلف واتركه حتى يذوب تمامًا!' },
+            { id: 47, type: 'truth', level: 'bold', icon: '💸', text: 'ما هو أكثر شيء تافه أنفقت عليه مبلغًا كبيرًا وندمت بعدها؟' },
+            { id: 48, type: 'dare', level: 'fun', icon: '🎤', text: 'غنِّ مقطعًا من أغنية شعبية بصوت عالٍ وأداء درامي مبالغ فيه!' },
+
+            // =====================================================================
+            // +100 NEW TRUTH CARDS (IDs 101 - 200)
+            // =====================================================================
+            { id: 101, type: 'truth', level: 'spicy', icon: '🔥', text: 'ما هو أكثر مكان جنوني خارج غرفة النوم تتمنى ممارسة الجنس فيه؟' },
+            { id: 102, type: 'truth', level: 'spicy', icon: '💋', text: 'هل تفضّل العلاقة الحميمة الهادئة والبطيئة أم العنيفة والسريعة؟ ولماذا؟' },
+            { id: 103, type: 'truth', level: 'spicy', icon: '🔞', text: 'ما هو أكثر مشهد في فيلم أو مقطع أثار شهوتك لدرجة لم تستطع مقاومتها؟' },
+            { id: 104, type: 'truth', level: 'spicy', icon: '👅', text: 'ما هي الحركة السرية التي يفعلها الطرف الآخر بلسانه وتجعلك تذوب فورًا؟' },
+            { id: 105, type: 'truth', level: 'spicy', icon: '🛏️', text: 'كم مرة في الأسبوع تشعر أنك بحاجة حقيقية لممارسة الجنس حتى تكتفي؟' },
+            { id: 106, type: 'truth', level: 'spicy', icon: '😈', text: 'هل سبق وتخيلت شخصًا آخر أثناء ممارستك العلاقة مع شريكك؟' },
+            { id: 107, type: 'truth', level: 'spicy', icon: '💦', text: 'هل تفضل ممارسة الجنس تحت ضوء ساطع لتشاهد كل التفاصيل أم في الظلام؟' },
+            { id: 108, type: 'truth', level: 'spicy', icon: '🍑', text: 'ما هو الجزء الأكثر إثارة في جسدك أنت والذي تحب أن يتغزل به الشريك؟' },
+            { id: 109, type: 'truth', level: 'spicy', icon: '⛓️', text: 'هل يثيرك الصفع الخفيف (Spanking) أو شد الشعر أثناء العلاقة الحميمة؟' },
+            { id: 110, type: 'truth', level: 'spicy', icon: '👙', text: 'هل تفضل رؤية الشريك عاريًا تمامًا أم بملابس داخلية مثيرة وشفافة؟' },
+            { id: 111, type: 'truth', level: 'spicy', icon: '🚿', text: 'هل جربت أو تتمنى تجربة ممارسة علاقة حميمة كاملة تحت الدش الساخن؟' },
+            { id: 112, type: 'truth', level: 'spicy', icon: '📱', text: 'هل سبق ومارست الجنس عبر الهاتف أو مكالمة فيديو (Sexting)؟ كيف كانت التجربة؟' },
+            { id: 113, type: 'truth', level: 'spicy', icon: '🎭', text: 'ما هو تقمص الأدوار (Roleplay) الأكثر إثارة الذي تتمنى تجربته في السرير؟' },
+            { id: 114, type: 'truth', level: 'spicy', icon: '🫦', text: 'هل تحب ترك علامات القبلات (Hickeys) على رقبة وجسد شريكك أم تفضل أن يتركها عليك؟' },
+            { id: 115, type: 'truth', level: 'spicy', icon: '🕯️', text: 'ما هو رأيك في استخدام الزيوت الدافئة والتدليك العاري قبل البدء بالعلاقة؟' },
+            { id: 116, type: 'truth', level: 'spicy', icon: '🍷', text: 'ما هو أجرأ طلب جنسي طلبه منك شخص سابقًا؟ وهل وافقت عليه؟' },
+            { id: 117, type: 'truth', level: 'spicy', icon: '⚡', text: 'ما هو الشيء الذي يقتل رغبتك الجنسية فورًا لو فعله الطرف الآخر؟' },
+            { id: 118, type: 'truth', level: 'spicy', icon: '👀', text: 'هل سبق ودخل عليك أحد فجأة وأنت في وضع حميمي أو بدون ملابس؟' },
+            { id: 119, type: 'truth', level: 'spicy', icon: '🔥', text: 'ما هي المدة المثالية للمداعبة قبل الإيلاج بالنسبة لك؟' },
+            { id: 120, type: 'truth', level: 'spicy', icon: '💋', text: 'أين تقع أفضل قبلة تلقيتها في حياتك على جسدك غير الشفتين؟' },
+            { id: 121, type: 'truth', level: 'spicy', icon: '🔞', text: 'ما هو نوع الأفلام الإباحية أو التصنيف الذي يثير فضولك أكثر من غيره؟' },
+            { id: 122, type: 'truth', level: 'spicy', icon: '👅', text: 'هل تفضل أن يبدأ الشريك بالمبادرة والهجوم الجريء أم أن تبدأ أنت؟' },
+            { id: 123, type: 'truth', level: 'spicy', icon: '🛏️', text: 'هل تحب الجنس الصباحي فور الاستيقاظ أم علاقات منتصف الليل الصاخبة؟' },
+            { id: 124, type: 'truth', level: 'spicy', icon: '😈', text: 'لو طلب منك شريكك تصوير لحظة حميمة بينكما فقط لمشاهدتها معًا ثم حذفها، هل توافق؟' },
+            { id: 125, type: 'truth', level: 'spicy', icon: '💦', text: 'ما هو الصوت أو الحركة التي تصدر من الشريك وتجعلك تصل للذروة أسرع؟' },
+            { id: 126, type: 'truth', level: 'spicy', icon: '🪞', text: 'هل تثيرك فكرة ممارسة العلاقة أمام مرآة كبيرة لترى نفسك وشريكك؟' },
+            { id: 127, type: 'truth', level: 'spicy', icon: '🚗', text: 'هل سبق وجربت التقبيل الحار أو المداعبة الجريئة داخل السيارة في مكان مظلم؟' },
+            { id: 128, type: 'truth', level: 'spicy', icon: '🍓', text: 'هل جربت وضع الشوكولاتة أو الكريمة على جسد الشريك ولعقها؟' },
+            { id: 129, type: 'truth', level: 'spicy', icon: '👙', text: 'ما هو اللون الأكثر إغراءً برأيك في الملابس الداخلية؟' },
+            { id: 130, type: 'truth', level: 'spicy', icon: '🔥', text: 'كم مرة وصلت للنشوة في ليلة واحدة كرقم قياسي شخصي لك؟' },
+            { id: 131, type: 'truth', level: 'spicy', icon: '🫦', text: 'هل يثيرك العضّ الخفيف على الرقبة والكتفين أثناء الاندماج في العلاقة؟' },
+            { id: 132, type: 'truth', level: 'spicy', icon: '⛓️', text: 'لو قُيّدت يداك في السرير وكان شريكك حر التصرف بجسدك، ما أول شيء تتمنى أن يفعله؟' },
+            { id: 133, type: 'truth', level: 'spicy', icon: '🔞', text: 'ما هو الحلم الجنسي الأكثر غرابة الذي حلمت به واستيقظت بسببه مثارًا؟' },
+            { id: 134, type: 'truth', level: 'spicy', icon: '💋', text: 'صف بالتفصيل كيف تبدو القبلة المثالية التي تشعل حواسك بالكامل.' },
+            { id: 135, type: 'truth', level: 'spicy', icon: '😈', text: 'هل سبق وشعرت بالإثارة الجنسية في وقت أو مكان غير مناسب إطلاقًا (عمل أو مناسبة)؟' },
+            { id: 136, type: 'truth', level: 'spicy', icon: '🛏️', text: 'ما هي الوضعية التي لم تجربها بعد وتشعر بفضول شديد لتجربتها قريبًا؟' },
+            { id: 137, type: 'truth', level: 'spicy', icon: '👅', text: 'هل تفضل الكلام الجريء الصريح أثناء العلاقة أم الصمت والاكتفاء بالأنفاس والآهات؟' },
+            { id: 138, type: 'truth', level: 'spicy', icon: '💦', text: 'ما هو أكثر تصرف عفوي يفعله الشريك بدون قصد ويثير شهوتك فورًا؟' },
+            { id: 139, type: 'truth', level: 'spicy', icon: '🔥', text: 'هل تفضل العلاقة السريعة المسروقة (Quickie) أم السهرة الطويلة المخطط لها؟' },
+            { id: 140, type: 'truth', level: 'spicy', icon: '🍑', text: 'قيّم مستوى جرأتك في السرير من 1 إلى 10 بصراحة مطلقة!' },
+            { id: 141, type: 'truth', level: 'spicy', icon: '🕯️', text: 'هل سبق واستخدمت مكعبات الثلج للمداعبة على جسد الشريك؟' },
+            { id: 142, type: 'truth', level: 'spicy', icon: '👙', text: 'هل سبق وخرجت من المنزل بدون ارتداء ملابس داخلية كنوع من الجرأة؟' },
+            { id: 143, type: 'truth', level: 'spicy', icon: '⚡', text: 'ما هو العطر أو الرائحة في جسد الطرف الآخر التي تثير رغبتك بجنون؟' },
+            { id: 144, type: 'truth', level: 'spicy', icon: '💋', text: 'ما رأيك في القبلات المفاجئة من الخلف على الرقبة أثناء انشغالك بشيء ما؟' },
+            { id: 145, type: 'truth', level: 'spicy', icon: '🔞', text: 'ما هو السر الجنسي الذي لم تجرؤ على الاعتراف به لأي شخص من قبل؟' },
+            { id: 146, type: 'truth', level: 'spicy', icon: '🛏️', text: 'ما هو أفضل شيء تفعله بعد انتهاء العلاقة الحميمة مباشرة (حضن، استحمام، جولة ثانية)؟' },
+            { id: 147, type: 'truth', level: 'spicy', icon: '😈', text: 'لو أعطيناك ورقة رابحة لطلب رغبة جسدية واحدة الآن من الشريك، ماذا ستطلب؟' },
+            { id: 148, type: 'truth', level: 'spicy', icon: '🔥', text: 'ما هو أكثر جزء تحب تقبيله مطولاً في جسد الطرف الآخر؟' },
+            { id: 149, type: 'truth', level: 'spicy', icon: '🫦', text: 'هل تغار بجنون لو نظر أحدهم بإعجاب جسدي لشريكك أم يزيدك ذلك رغبة بامتلاكه؟' },
+            { id: 150, type: 'truth', level: 'spicy', icon: '💦', text: 'ما هو الشيء الذي تعلمته عن جسدك ومتعتك مؤخرًا ولم تكن تعرفه سابقًا؟' },
+
+            // Bold & Confessions Truths (151 - 180)
+            { id: 151, type: 'truth', level: 'bold', icon: '🕵️', text: 'هل سبق وفتشت في هاتف شريكك أو صديقك سرًا بدون علمه؟ وماذا وجدت؟' },
+            { id: 152, type: 'truth', level: 'bold', icon: '💔', text: 'من هو الشخص الذي ندمت أشد الندم على دخوله حياتك العاطفية؟' },
+            { id: 153, type: 'truth', level: 'bold', icon: '🤥', text: 'ما هي الكذبة التي تقولها دائمًا لتبدو بصورة أفضل أمام الآخرين؟' },
+            { id: 154, type: 'truth', level: 'bold', icon: '👀', text: 'هل سبق وأعجبت بشخص مرتبط أو بصديق لشريكك السابق؟' },
+            { id: 155, type: 'truth', level: 'bold', icon: '📱', text: 'لو فُتحت محادثاتك المحذوفة الآن أمام الجميع، ما أكثر محادثة ستسبب لك فضيحة؟' },
+            { id: 156, type: 'truth', level: 'bold', icon: '💸', text: 'هل سبق واستغللت شخصًا ماديًا أو عاطفيًا لمصلحتك الشخصية؟' },
+            { id: 157, type: 'truth', level: 'bold', icon: '😡', text: 'ما هي الصفة الأسوأ في شخصيتك التي تعرفها جيدًا ولكنك ترفض الاعتراف بها في النقاشات؟' },
+            { id: 158, type: 'truth', level: 'bold', icon: '🎭', text: 'من هو الشخص الجالس معنا الذي كنت تملك عنه انطباعًا سيئًا في أول لقاء؟' },
+            { id: 159, type: 'truth', level: 'bold', icon: '💌', text: 'متى كانت آخر مرة بكيت فيها بحرقة وبسبب من؟' },
+            { id: 160, type: 'truth', level: 'bold', icon: '🔒', text: 'ما هو الحساب الوهمي (Fake Account) الذي أنشأته سابقًا ولماذا أنشأته؟' },
+            { id: 161, type: 'truth', level: 'bold', icon: '⚡', text: 'لو اضطررت لحذف شخص واحد من الموجودين من حياتك لمدة شهر، من تختار وبصراحة؟' },
+            { id: 162, type: 'truth', level: 'bold', icon: '🍷', text: 'ما هو أجرأ أو أخطر قرار اتخذته في لحظة تهور ولم تخبر به أهلك؟' },
+            { id: 163, type: 'truth', level: 'bold', icon: '💍', text: 'ما هو السبب الحقيقي لانتهاء آخر علاقة عاطفية لك بدون تجميل؟' },
+            { id: 164, type: 'truth', level: 'bold', icon: '🤫', text: 'هل سبق وأفشيت سرًا ائتمنك عليه شخص وقال لك "لا تخبر أحدًا"؟' },
+            { id: 165, type: 'truth', level: 'bold', icon: '📸', text: 'ما هي الصورة الموجودة في هاتفك الآن والتي يستحيل أن تسمح لأهلك برؤيتها؟' },
+            { id: 166, type: 'truth', level: 'bold', icon: '💔', text: 'هل سبق وتظاهرت بالحب أو الاهتمام لشخص فقط لأنك كنت تشعر بالوحدة؟' },
+            { id: 167, type: 'truth', level: 'bold', icon: '👀', text: 'ما هو أول شيء لاحظته في اللاعب الجالس أمامك اليوم؟' },
+            { id: 168, type: 'truth', level: 'bold', icon: '🧠', text: 'ما هي أكثر فكرة مجنونة أو متمردة راودتك هذا العام؟' },
+            { id: 169, type: 'truth', level: 'bold', icon: '🗣️', text: 'هل سبق وتحدثت بالسوء عن أحد الجالسين هنا من وراء ظهره؟' },
+            { id: 170, type: 'truth', level: 'bold', icon: '⚖️', text: 'لو خُيّرت بين المال الوفير بدون حب، أو الحب القوي مع ضائقة مالية، أيهما تختار حقًا؟' },
+            { id: 171, type: 'truth', level: 'bold', icon: '🚫', text: 'من هو آخر شخص قمت بعمل حظر (Block) له، وما هي القصة الكاملة؟' },
+            { id: 172, type: 'truth', level: 'bold', icon: '😳', text: 'هل سبق وأُمسك بك وأنت تكذب وجهًا لوجه؟ كيف تصرفت وقتها؟' },
+            { id: 173, type: 'truth', level: 'bold', icon: '🔥', text: 'من هو المشهور العربي أو العالمي الذي تشعر بانجذاب شديد نحوه؟' },
+            { id: 174, type: 'truth', level: 'bold', icon: '🕵️', text: 'من هو الشخص الذي تراقب حسابه في السوشيال ميديا سرًا بشكل متكرر؟' },
+            { id: 175, type: 'truth', level: 'bold', icon: '💣', text: 'اعترف بشيء فعلته في المراهقة وتخجل منه حتى اليوم!' },
+            { id: 176, type: 'truth', level: 'bold', icon: '💬', text: 'ما هي الكلمة الجارحة التي قيلت لك ولم تستطع نسيانها رغم مرور السنين؟' },
+            { id: 177, type: 'truth', level: 'bold', icon: '🎭', text: 'متى كانت آخر مرة تظاهرت فيها بالمرض للهروب من مسؤولية أو لقاء؟' },
+            { id: 178, type: 'truth', level: 'bold', icon: '💘', text: 'هل تؤمن أن الحب الأول لا يُنسى، أم أنك نسيته تمامًا؟' },
+            { id: 179, type: 'truth', level: 'bold', icon: '🪞', text: 'ما هو الشيء الذي تتمنى تغييره في شكلك أو جسدك لو كان الأمر بيدك؟' },
+            { id: 180, type: 'truth', level: 'bold', icon: '⚡', text: 'من هو أكثر شخص في هذه الجلسة تثق به في مصيبة، ومن أقل شخص؟' },
+
+            // Fun & Hilarious Truths (181 - 200)
+            { id: 181, type: 'truth', level: 'fun', icon: '😂', text: 'ما هي أغرب عادة تفعلها عندما تكون وحدك تمامًا في المنزل؟' },
+            { id: 182, type: 'truth', level: 'fun', icon: '🍔', text: 'ما هي أغرب خلطة طعام تأكلها وتستمتع بها بينما يراها الناس مقززة؟' },
+            { id: 183, type: 'truth', level: 'fun', icon: '🚿', text: 'كم أطول مدة قضيتها بدون استحمام في حياتك ولماذا؟ اعترف!' },
+            { id: 184, type: 'truth', level: 'fun', icon: '😴', text: 'هل سبق وتحدثت أثناء نومك وفضحت نفسك أمام أحد؟ ماذا قلت؟' },
+            { id: 185, type: 'truth', level: 'fun', icon: '🎁', text: 'ما هي أسوأ هدية تلقيتها في حياتك واضطررت للتظاهر بأنها أعجبتك؟' },
+            { id: 186, type: 'truth', level: 'fun', icon: '🚽', text: 'احكِ أطرف موقف محرج حصل لك في حمام عام أو في بيت ضيوف!' },
+            { id: 187, type: 'truth', level: 'fun', icon: '🛒', text: 'هل سبق وسقطت أرضًا في مول أو شارع مزدحم؟ كيف رقّعت الموقف؟' },
+            { id: 188, type: 'truth', level: 'fun', icon: '🎤', text: 'ما هي الأغنية التافهة أو الطفولية التي تحفظها عن ظهر قلب وتحبها سرًا؟' },
+            { id: 189, type: 'truth', level: 'fun', icon: '👻', text: 'ما هو أكثر شيء سخيف لا تزال تخاف منه حتى هذا العمر (ظلام، حشرة، إلخ)؟' },
+            { id: 190, type: 'truth', level: 'fun', icon: '📱', text: 'هل سبق وأرسلت رسالة نميمة لنفس الشخص الذي كنت تتحدث عنه بالخطأ؟' },
+            { id: 191, type: 'truth', level: 'fun', icon: '🍳', text: 'ما هي أكبر كارثة طبخ ارتكبتها في المطبخ وكادت تحرق البيت؟' },
+            { id: 192, type: 'truth', level: 'fun', icon: '💇', text: 'ما هي أسوأ قصة شعر أو إطلالة اعتمدتها في حياتك وتندم كلما رأيت صورها؟' },
+            { id: 193, type: 'truth', level: 'fun', icon: '🎬', text: 'لو تحولت حياتك إلى فيلم كوميدي، ماذا سيكون عنوانه الأنسب؟' },
+            { id: 194, type: 'truth', level: 'fun', icon: '👶', text: 'ما هو اللقب المحرج الذي كان يناديك به أهلك أو أصدقاؤك في الطفولة؟' },
+            { id: 195, type: 'truth', level: 'fun', icon: '🤳', text: 'كم صورة سيلفي تلتقطها عادة قبل أن ترضى عن صورة واحدة لنشرها؟' },
+            { id: 196, type: 'truth', level: 'fun', icon: '🧠', text: 'ما هي المعلومة الخاطئة التي بقيت مصدقًا لها لسنوات طويلة واكتشفت غباءها متأخرًا؟' },
+            { id: 197, type: 'truth', level: 'fun', icon: '🏃', text: 'هل سبق وهربت من دفع حساب أو تظاهرت بأن محفظتك ضاعت؟' },
+            { id: 198, type: 'truth', level: 'fun', icon: '👋', text: 'هل سبق ولوّحت بحماس لشخص في الشارع ثم اكتشفت أنه يلوّح لمن خلفك؟' },
+            { id: 199, type: 'truth', level: 'fun', icon: '🕵️', text: 'لو أصبحت غير مرئي لمدة ساعة واحدة فقط، ما أول مقلب ستفعله؟' },
+            { id: 200, type: 'truth', level: 'fun', icon: '🏆', text: 'من في هذه الغرفة برأيك سيفشل أولاً لو تُرك في جزيرة مهجورة؟ ولماذا؟' },
+
+            // =====================================================================
+            // +100 NEW DARE CARDS (IDs 201 - 300)
+            // =====================================================================
+            { id: 201, type: 'dare', level: 'spicy', icon: '💋', text: 'قبّل الشريك 5 قبلات متفرقة في 5 أماكن مختلفة من جسده تختارها أنت ببطء.' },
+            { id: 202, type: 'dare', level: 'spicy', icon: '👕', text: 'اخلع قميصك أو القطعة العلوية من ملابسك وابقَ هكذا لجولتين متتاليتين!' },
+            { id: 203, type: 'dare', level: 'spicy', icon: '👅', text: 'مرّر لسانك ببطء وإغراء على شفتي الشريك دون أن تقبّله لمدة 15 ثانية.' },
+            { id: 204, type: 'dare', level: 'spicy', icon: '🔥', text: 'اجعل الشريك يستلقي وقم بتقبيل رقبته وصدره نزولاً لمدة 30 ثانية.' },
+            { id: 205, type: 'dare', level: 'spicy', icon: '🫦', text: 'انظر في عيني الشريك مباشرة واشرح له بصوت خافت ومثير كيف ستجعله يصل للذروة.' },
+            { id: 206, type: 'dare', level: 'spicy', icon: '🤲', text: 'ضع يد الشريك على أكثر منطقة تثيرك في جسدك واتركها هناك لمدة 20 ثانية.' },
+            { id: 207, type: 'dare', level: 'spicy', icon: '🙈', text: 'أغمض عينيك ودع الشريك يمرر قطعة ثلج على أي مكان يختاره في جسدك لمدة نصف دقيقة!' },
+            { id: 208, type: 'dare', level: 'spicy', icon: '💃', text: 'شغّل موسيقى هادئة وتمايل بجسدك بطريقة مغرية جدًا ملتصقًا بالشريك لمدة 40 ثانية.' },
+            { id: 209, type: 'dare', level: 'spicy', icon: '⛓️', text: 'اشبك يديك خلف ظهرك ولا تحركهما بينما يقوم الشريك بمداعبتك وتقبيلك كما يشاء لدقيقة!' },
+            { id: 210, type: 'dare', level: 'spicy', icon: '🍓', text: 'أطعم الشريك قطعة فاكهة أو حلوى بفمك مباشرة مع قبلة عميقة في النهاية.' },
+            { id: 211, type: 'dare', level: 'spicy', icon: '💆', text: 'قم بعمل مساج جريء لمنطقة المؤخرة وأسفل الظهر للشريك لمدة 45 ثانية.' },
+            { id: 212, type: 'dare', level: 'spicy', icon: '🔞', text: 'اخلع قطعة ملابس يختارها الشريك بنفسه الآن بدون أي اعتراض!' },
+            { id: 213, type: 'dare', level: 'spicy', icon: '🎙️', text: 'اتصل بشريكك هاتفيًا من الغرفة المجاورة وتحدث معه مكالمة جنسية ساخنة لمدة دقيقة!' },
+            { id: 214, type: 'dare', level: 'spicy', icon: '💋', text: 'اترك علامة قبلة واضحة (Hickey) على رقبة أو كتف الشريك في مكان مخفي!' },
+            { id: 215, type: 'dare', level: 'spicy', icon: '🛏️', text: 'استلقِ على ظهرك ودع الشريك يجلس فوقك (Straddle) ويتحكم بالقبلات لمدة دقيقة.' },
+            { id: 216, type: 'dare', level: 'spicy', icon: '👅', text: 'قبّل ولعق شحمة أذن الشريك مع همس اسمه بطريقة مثيرة 3 مرات.' },
+            { id: 217, type: 'dare', level: 'spicy', icon: '🔥', text: 'مرّر أصابعك ببطء تحت حزام أو طرف الملابس الداخلية للشريك لمدة 15 ثانية.' },
+            { id: 218, type: 'dare', level: 'spicy', icon: '🍑', text: 'اعطِ الشريك صفعة خفيفة ومثيرة (Spank) مع قبلة فورية بعدها!' },
+            { id: 219, type: 'dare', level: 'spicy', icon: '👙', text: 'اسمح للشريك بفك أزرار قميصك أو سحاب ملابسك بأسنانه فقط بدون استخدام يديه!' },
+            { id: 220, type: 'dare', level: 'spicy', icon: '😈', text: 'مثّل لمدة 30 ثانية أنك شخص غريب يحاول إغواء الشريك في سهرة خاصة لأول مرة.' },
+            { id: 221, type: 'dare', level: 'spicy', icon: '💦', text: 'تنفّس بعمق وحرارة في رقبة الشريك دون لمسها بشفتيك لمدة 20 ثانية حتى يقشعر جسده!' },
+            { id: 222, type: 'dare', level: 'spicy', icon: '📸', text: 'التقط صورة جذابة ومغرية لجزء من جسدك الآن وأرسلها لهاتف الشريك فقط!' },
+            { id: 223, type: 'dare', level: 'spicy', icon: '🫦', text: 'قبّل باطن فخذ الشريك أو ركبته صعودًا ببطء شديد وإثارة.' },
+            { id: 224, type: 'dare', level: 'spicy', icon: '🕯️', text: 'ضع قليلاً من الكريم أو الزيت على يديك ودلّك صدر أو رقبة الشريك بنعومة.' },
+            { id: 225, type: 'dare', level: 'spicy', icon: '💋', text: 'تبادل قبلة طويلة مع الشريك بحيث يُمنع استخدام اليدين تمامًا طوال 30 ثانية!' },
+            { id: 226, type: 'dare', level: 'spicy', icon: '🔥', text: 'اهمس في أذن الشريك بـ 3 كلمات جريئة جدًا تصف بها شهوتك نحوه في هذه اللحظة.' },
+            { id: 227, type: 'dare', level: 'spicy', icon: '👅', text: 'امصص إصبع الشريك ببطء مع الحفاظ على نظرة عين جريئة ومغرية لمدة 10 ثوانٍ!' },
+            { id: 228, type: 'dare', level: 'spicy', icon: '🛏️', text: 'احمل الشريك أو اسحبه بقوة إلى حضنك وقبّله قبلة سينمائية خاطفة للأنفاس.' },
+            { id: 229, type: 'dare', level: 'spicy', icon: '🩳', text: 'العب الجولة القادمة بالكامل وأنت ترتدي ملابسك الداخلية فقط (أو أقل قطعة ممكنة)!' },
+            { id: 230, type: 'dare', level: 'spicy', icon: '⚡', text: 'مرّر أنفك وشفتيك على طول العمود الفقري لظهر الشريك صعودًا ونزولاً.' },
+            { id: 231, type: 'dare', level: 'spicy', icon: '🙈', text: 'دع الشريك يختار مكانًا سريًا في جسده وعليك تقبيله وأنت مغمض العينين!' },
+            { id: 232, type: 'dare', level: 'spicy', icon: '💃', text: 'اخلع قطعة ملابس واحدة بأسلوب استعراضي بطيء ومغري (Striptease) أمام الشريك!' },
+            { id: 233, type: 'dare', level: 'spicy', icon: '💋', text: 'قبّل بطن الشريك وخصره بقبلات دافئة ومتتالية لمدة 25 ثانية.' },
+            { id: 234, type: 'dare', level: 'spicy', icon: '😈', text: 'أمسك بيدي الشريك فوق رأسه وقبّله بشغف وسيطرة لمدة 20 ثانية.' },
+            { id: 235, type: 'dare', level: 'spicy', icon: '🔥', text: 'صف بصوت مسموع وجريء أجمل ذكرى جنسية جمعتك بالشريك بالتفصيل!' },
+            { id: 236, type: 'dare', level: 'spicy', icon: '🫦', text: 'مرر مكعب ثلج على شفتيك ثم قبّل الشريك فورًا قبلة حارة وباردة في نفس الوقت!' },
+            { id: 237, type: 'dare', level: 'spicy', icon: '🤲', text: 'استكشف جسد الشريك بيديك فقط لمدة 30 ثانية بينما يقف أو يجلس بلا حراك.' },
+            { id: 238, type: 'dare', level: 'spicy', icon: '🔞', text: 'قل للشريك بأدق التفاصيل وأجرأ الكلمات ماذا ستفعل به فور انتهاء هذه اللعبة!' },
+            { id: 239, type: 'dare', level: 'spicy', icon: '👅', text: 'ارسم بلسانك حرف اسمك الأول على رقبة أو صدر الشريك ودعه يخمن الحرف!' },
+            { id: 240, type: 'dare', level: 'spicy', icon: '🛏️', text: 'تبادل موقعك مع الشريك وجربا تمثيل وضعية عناق حميمية جديدة لمدة 30 ثانية.' },
+            { id: 241, type: 'dare', level: 'spicy', icon: '💋', text: 'قبّل كل سنتيمتر من خط فك الشريك من الأذن إلى الذقن ببطء شديد.' },
+            { id: 242, type: 'dare', level: 'spicy', icon: '🔥', text: 'اجلس خلف الشريك واحضنه بقوة مع تقبيل رقبته ومداعبة خصره لمدة دقيقة.' },
+            { id: 243, type: 'dare', level: 'spicy', icon: '🍷', text: 'ارتشف رشفة ماء أو عصير ومررها من فمك إلى فم الشريك أثناء القبلة!' },
+            { id: 244, type: 'dare', level: 'spicy', icon: '⛓️', text: 'امنح الشريك حق إعطائك 3 أوامر جسدية جريئة متتالية الآن ونفذها دون نقاش!' },
+            { id: 245, type: 'dare', level: 'spicy', icon: '🍑', text: 'اضغط بجسدك كاملًا على جسد الشريك في عناق حار لمدة 30 ثانية بدون كلام.' },
+            { id: 246, type: 'dare', level: 'spicy', icon: '🫦', text: 'شدّ شعر الشريك برفق للخلف وقبّل رقبته قبلة عميقة ومثيرة.' },
+            { id: 247, type: 'dare', level: 'spicy', icon: '👀', text: 'قف أمام الشريك واستعرض أجمل زاوية في جسدك بثقة وإغراء لمدة 15 ثانية!' },
+            { id: 248, type: 'dare', level: 'spicy', icon: '💦', text: 'اهمس بأكثر كلمة بذيئة وجريئة تحبها في أذن الشريك ثم ابتسم وابتعد!' },
+            { id: 249, type: 'dare', level: 'spicy', icon: '💆', text: 'دلّك فروة رأس الشريك ورقبته من الخلف بينما يغمض عينيه حتى يسترخي تمامًا.' },
+            { id: 250, type: 'dare', level: 'spicy', icon: '🔥', text: 'اختم هذا الدور بقبلة متواصلة لا تقل عن 45 ثانية مليئة بالشغف والإثارة!' },
+
+            // Bold & Social Dares (251 - 275)
+            { id: 251, type: 'dare', level: 'bold', icon: '📱', text: 'افتح تطبيق الواتساب واقرأ بصوت عالٍ آخر 3 رسائل وصلتك حرفيًا!' },
+            { id: 252, type: 'dare', level: 'bold', icon: '📞', text: 'اتصل بصديق وأخبره بجدية أنك قررت الزواج غدًا صباحًا وشاهد ردة فعله!' },
+            { id: 253, type: 'dare', level: 'bold', icon: '📸', text: 'انشر صورة سيلفي عشوائية بوجه مضحك في "ستوري" حسابك واتركها لمدة 10 دقائق!' },
+            { id: 254, type: 'dare', level: 'bold', icon: '🔍', text: 'اعرض سجل البحث (Search History) في يوتيوب أو جوجل أمام اللاعبين الآن!' },
+            { id: 255, type: 'dare', level: 'bold', icon: '💌', text: 'أرسل كلمة "أشتاق لك" لشخص لم تتحدث معه منذ أكثر من 6 أشهر!' },
+            { id: 256, type: 'dare', level: 'bold', icon: '🗣️', text: 'قف وامدح كل لاعب في الغرفة بصفة جذابة حقيقية ثم اذكر عيبًا واحدًا فيه بجرأة!' },
+            { id: 257, type: 'dare', level: 'bold', icon: '🍋', text: 'تناول شريحة ليمون كاملة أو ملعقة شطة/ملح صغيرة بدون أن تشرب ماء لدقيقة!' },
+            { id: 258, type: 'dare', level: 'bold', icon: '🤳', text: 'سلّم هاتفك مفتوحًا للاعب الذي على يسارك لمدة 30 ثانية يتصفح فيه تطبيقًا يختاره!' },
+            { id: 259, type: 'dare', level: 'bold', icon: '🎙️', text: 'سجّل رسالة صوتية تغني فيها بصوتك وأرسلها لثالث محادثة في قائمة رسائلك!' },
+            { id: 260, type: 'dare', level: 'bold', icon: '🧊', text: 'أمسك مكعبين من الثلج في كفيك وأغلقهما بقوة لمدة 30 ثانية دون إفلاتهما!' },
+            { id: 261, type: 'dare', level: 'bold', icon: '👀', text: 'حدّق في عيني اللاعب الجالس أمامك لمدة 45 ثانية دون أن ترمش أو تضحك!' },
+            { id: 262, type: 'dare', level: 'bold', icon: '💄', text: 'دع أحد اللاعبين يرسم على وجهك بقلم كحل أو أحمر شفاه وتبقيه لنهاية اللعبة!' },
+            { id: 263, type: 'dare', level: 'bold', icon: '💸', text: 'افتح تطبيق البنك أو محفظتك واكشف عن الرصيد الموجود فيها حاليًا بصراحة!' },
+            { id: 264, type: 'dare', level: 'bold', icon: '🕺', text: 'ارقص رقصة شرقية هزازة بخصرك في وسط الغرفة لمدة 30 ثانية كاملة!' },
+            { id: 265, type: 'dare', level: 'bold', icon: '📩', text: 'اكتب تعليقًا غريبًا أو غزليًا على صورة قديمة جدًا لأحد أصدقائك على إنستغرام!' },
+            { id: 266, type: 'dare', level: 'bold', icon: '🧦', text: 'بدّل قطعة إكسسوار أو جاكيت أو حذاء مع اللاعب الذي يجلس مقابلك!' },
+            { id: 267, type: 'dare', level: 'bold', icon: '🎭', text: 'اعترف الآن وجهاً لوجه لأحد الجالسين بشيء أخفيته عنه سابقًا!' },
+            { id: 268, type: 'dare', level: 'bold', icon: '📞', text: 'اتصل بمطعم واطلب وجبة خيالية غريبة جدًا وحاول إقناع الموظف بتحضيرها بأدب!' },
+            { id: 269, type: 'dare', level: 'bold', icon: '💪', text: 'قم بعمل 15 تمرين ضغط (Push-ups) الآن أمام الجميع، وإن فشلت تنفذ عقابًا إضافيًا!' },
+            { id: 270, type: 'dare', level: 'bold', icon: '🎵', text: 'اعرض قائمة الأغاني الأكثر استماعًا في هاتفك ودع الجميع يحكمون على ذوقك!' },
+            { id: 271, type: 'dare', level: 'bold', icon: '🤥', text: 'قل 3 جمل عن نفسك (حقيقتين جريئتين وكذبة) وعلى اللاعبين كشف الكذبة!' },
+            { id: 272, type: 'dare', level: 'bold', icon: '🥤', text: 'اشرب خليطًا من 3 مشروبات أو مكونات متوفرة يخلطها لك بقية اللاعبين في كوب صغير!' },
+            { id: 273, type: 'dare', level: 'bold', icon: '📷', text: 'افتح مجلد "المحذوفات مؤخرًا" في الصور واعرض أول صورة تظهر فيه!' },
+            { id: 274, type: 'dare', level: 'bold', icon: '🙇', text: 'تصرّف كخادم شخصي للاعب الذي على يمينك ولبِّ طلباته الخفيفة لمدة جولتين!' },
+            { id: 275, type: 'dare', level: 'bold', icon: '🔥', text: 'ارتدِ ملابسك بالمقلوب (الداخل للخارج) من الآن وحتى نهاية اللعبة!' },
+
+            // Fun & Comedy Dares (276 - 300)
+            { id: 276, type: 'dare', level: 'fun', icon: '🗣️', text: 'تحدث باللغة العربية الفصحى التاريخية كأنك في مسلسل تاريخي لمدة 3 جولات!' },
+            { id: 277, type: 'dare', level: 'fun', icon: '🐒', text: 'قلّد صوت وحركات 3 حيوانات يختارها اللاعبون لمدة 10 ثوانٍ لكل حيوان!' },
+            { id: 278, type: 'dare', level: 'fun', icon: '🎙️', text: 'قدّم نشرة أخبار عاجلة ومضحكة تروي فيها أحداث هذه السهرة وما فعله اللاعبون!' },
+            { id: 279, type: 'dare', level: 'fun', icon: '🤖', text: 'تحرّك وتكلّم كروبوت آلي معطل طوال دقيقتين كاملتين!' },
+            { id: 280, type: 'dare', level: 'fun', icon: '🎬', text: 'مثّل مشهد موت درامي مبالغ فيه جدًا من فيلم هندي لمدة 30 ثانية!' },
+            { id: 281, type: 'dare', level: 'fun', icon: '👄', text: 'حاول قول جملة "خيط حرير على حيط خليل" 5 مرات بسرعة فائقة بدون ولا خطأ!' },
+            { id: 282, type: 'dare', level: 'fun', icon: '🕺', text: 'امشِ عرض أزياء (Catwalk) من أول الغرفة لآخرها بكل غرور ودلال مع وقفة تصوير!' },
+            { id: 283, type: 'dare', level: 'fun', icon: '👶', text: 'تصرّف وتكلّم كطفل صغير مدلل يبكي يريد حلوى لمدة 30 ثانية!' },
+            { id: 284, type: 'dare', level: 'fun', icon: '🎵', text: 'غنِّ أي كلام تريد قوله في دورك القادم على لحن أوبرالي بدلاً من التحدث العادي!' },
+            { id: 285, type: 'dare', level: 'fun', icon: '🥄', text: 'ضع ملعقة على أنفك وحاول موازنتها لمدة 15 ثانية دون أن تسقط!' },
+            { id: 286, type: 'dare', level: 'fun', icon: '🤫', text: 'اشرح اسم فيلم مشهور بالتمثيل الصامت فقط (بدون كلام) حتى يخمنه اللاعبون!' },
+            { id: 287, type: 'dare', level: 'fun', icon: '😂', text: 'حاول إضحاك اللاعب الجالس أمامك خلال 30 ثانية دون أن تلمسه أبدًا!' },
+            { id: 288, type: 'dare', level: 'fun', icon: '🧙', text: 'تقمّص دور عرّاف كوميدي واقرأ كف أحد اللاعبين وتوقّع له مستقبلاً مضحكًا!' },
+            { id: 289, type: 'dare', level: 'fun', icon: '📸', text: 'قلّد وضعية وتعابير وجه 3 رموز تعبيرية (Emojis) يختارها لك اللاعبون!' },
+            { id: 290, type: 'dare', level: 'fun', icon: '📢', text: 'روّج لغرض تافه بجانبك (منديل أو كأس) كأنك مذيع إعلانات تلفزيوني متحمس!' },
+            { id: 291, type: 'dare', level: 'fun', icon: '🩰', text: 'قدّم رقصة باليه رشيقة على أطراف أصابعك في منتصف الغرفة لمدة 20 ثانية!' },
+            { id: 292, type: 'dare', level: 'fun', icon: '🤠', text: 'تحدث بلهجة خليجية أو مصرية أو شامية (عكس لهجتك) بإتقان لمدة جولتين!' },
+            { id: 293, type: 'dare', level: 'fun', icon: '🧘', text: 'قف على قدم واحدة مع إغماض عينيك ورفع يديك لمدة 25 ثانية دون أن تترنح!' },
+            { id: 294, type: 'dare', level: 'fun', icon: '🎤', text: 'ارتجل راب (Rap) سريع من 4 أسطر تذكر فيه أسماء اللاعبين الموجودين!' },
+            { id: 295, type: 'dare', level: 'fun', icon: '🧟', text: 'امشِ كزومبي جائع حول الطاولة دورة كاملة مع إصدار أصوات مرعبة!' },
+            { id: 296, type: 'dare', level: 'fun', icon: '🥰', text: 'تغزّل بكرسي أو وسادة في الغرفة لمدة 20 ثانية بكل رومانسية وهيام!' },
+            { id: 297, type: 'dare', level: 'fun', icon: '🤨', text: 'احكِ نكتة سخيفة جدًا ثم اضحك عليها بهستيريا لمدة 15 ثانية لوحدك!' },
+            { id: 298, type: 'dare', level: 'fun', icon: '🐢', text: 'نفّذ كل حركاتك وكلامك بالتصوير البطيء جدًا (Slow Motion) لمدة دقيقة!' },
+            { id: 299, type: 'dare', level: 'fun', icon: '🎩', text: 'قدّم خدعة سحرية فاشلة ومرتجلة أمام الجميع بكل ثقة وجدية!' },
+            { id: 300, type: 'dare', level: 'fun', icon: '🥳', text: 'قف وصفّق لنفسك بحرارة وألقِ خطاب تتويج قصير كأنك فزت بجائزة الأوسكار!' }
+        ];
+
+        // =========================================================================
+        // 2. GAME & PEERJS (WEBRTC) MULTIPLAYER SYNC STATE
+        // =========================================================================
+        let customCards = [];
+        let cards = [...initialCards];
+        let players = [
+            { id: 1, name: 'اللاعب 1', score: 0, skips: 0 },
+            { id: 2, name: 'اللاعب 2', score: 0, skips: 0 }
+        ];
+        let currentTurnIndex = 0;
+        let activeFilter = 'all';       // 'all', 'spicy', 'bold', 'fun'
+        let galleryTypeFilter = 'all';  // 'all', 'truth', 'dare'
+        let currentDrawnCard = null;
+        let playedCount = 0;
+        let usedCardIds = new Set();
+        let customTypeSelection = 'truth';
+
+        // PeerJS P2P Room State (Works directly on GitHub Pages without a backend)
+        const PEER_PREFIX = 'tod18-ar-v2-room-';
+        let currentRoomId = '';
+        let peer = null;
+        let isRoomHost = false;
+        let hostConnection = null;      // Used when this device is a Guest
+        let guestConnections = [];      // Used when this device is the Host
+        let lastSyncedCardKey = '';
+        let stateVersion = 0;
+
+        // Web Audio Simple Sound Synth
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playTone(type) {
+            try {
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'flip') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(280, now);
+                    osc.frequency.exponentialRampToValueAtTime(560, now + 0.14);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                } else if (type === 'win') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                }
+            } catch (e) {
+                // Ignore audio errors
+            }
+        }
+
+        // =========================================================================
+        // 3. PEERJS WEBRTC REAL-TIME SYNC (ZERO-DATABASE GITHUB PAGES READY)
+        // =========================================================================
+        let isPreviewSandbox = false;
+        let localChannel = null;
+
+        // Detect restricted preview sandboxes (such as Canvas) where external WebSockets are blocked
+        function isCanvasOrRestrictedSandbox() {
+            try {
+                const proto = window.location.protocol;
+                const host = window.location.hostname || '';
+                if (proto === 'about:' || proto === 'blob:' || proto === 'data:') return true;
+                if (!host || window.origin === 'null') return true;
+                if (/(usercontent\.goog|googleusercontent\.com)$/i.test(host)) return true;
+                if (typeof window.WebSocket === 'function' && window.WebSocket.toString().includes('Canvas')) return true;
+            } catch (e) {
+                return true;
+            }
+            return false;
+        }
+
+        // Guard WebSocket constructor so unexpected sandbox blocks never throw uncaught SecurityErrors
+        (function installSafeWebSocketGuard() {
+            try {
+                const NativeWebSocket = window.WebSocket;
+                if (typeof NativeWebSocket !== 'function') return;
+
+                const GuardedWebSocket = function (url, protocols) {
+                    try {
+                        return protocols !== undefined
+                            ? new NativeWebSocket(url, protocols)
+                            : new NativeWebSocket(url);
+                    } catch (err) {
+                        if (err && (err.name === 'SecurityError' || String(err.message).includes('Canvas'))) {
+                            setTimeout(() => enableLocalFallback(currentRoomId || generateRandomCode()), 0);
+                            // Return an inert closed socket stub so PeerJS exits cleanly without throwing
+                            return {
+                                url,
+                                readyState: 3,
+                                send() {},
+                                close() {},
+                                addEventListener() {},
+                                removeEventListener() {}
+                            };
+                        }
+                        throw err;
+                    }
+                };
+                GuardedWebSocket.prototype = NativeWebSocket.prototype;
+                GuardedWebSocket.CONNECTING = NativeWebSocket.CONNECTING;
+                GuardedWebSocket.OPEN = NativeWebSocket.OPEN;
+                GuardedWebSocket.CLOSING = NativeWebSocket.CLOSING;
+                GuardedWebSocket.CLOSED = NativeWebSocket.CLOSED;
+                window.WebSocket = GuardedWebSocket;
+            } catch (e) {
+                // Ignore if WebSocket property is non-writable
+            }
+        })();
+
+        function enableLocalFallback(roomCode) {
+            isPreviewSandbox = true;
+            cleanupPeer();
+            currentRoomId = (roomCode || generateRandomCode()).toUpperCase();
+            updateRoomUrlDisplay(currentRoomId);
+
+            const notice = document.getElementById('sandboxNotice');
+            if (notice) notice.classList.remove('hidden');
+
+            const userIdEl = document.getElementById('currentUserIdDisplay');
+            if (userIdEl) userIdEl.textContent = 'معاينة محلية (يتفعل P2P على GitHub)';
+
+            setSyncBadge('وضع المعاينة المحلي ●', 'amber');
+            updateConnectedPeersUI(1);
+
+            // Enable local tab-to-tab sync via BroadcastChannel where supported
+            try {
+                if (typeof BroadcastChannel !== 'undefined') {
+                    localChannel = new BroadcastChannel(PEER_PREFIX + currentRoomId);
+                    localChannel.onmessage = (event) => {
+                        const msg = event.data;
+                        if (msg && msg.type === 'STATE_SYNC' && msg.state) {
+                            applySyncedRoomData(msg.state);
+                        }
+                    };
+                }
+            } catch (e) {
+                localChannel = null;
+            }
+        }
+
+        function generateRandomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function detectInitialRoomCode() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const fromQuery = params.get('room');
+                if (fromQuery && fromQuery.trim()) {
+                    const clean = fromQuery.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+                    if (clean) return clean;
+                }
+                if (window.location.hash && window.location.hash.startsWith('#room=')) {
+                    const fromHash = window.location.hash.replace('#room=', '');
+                    const clean = fromHash.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+                    if (clean) return clean;
+                }
+            } catch (e) {}
+            // Generate a unique private room code automatically so strangers on GitHub Pages don't collide
+            return generateRandomCode();
+        }
+
+        function updateRoomUrlDisplay(roomId) {
+            document.getElementById('headerRoomCode').textContent = roomId;
+            document.getElementById('modalRoomCode').textContent = roomId;
+            try {
+                if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('room', roomId);
+                    window.history.replaceState({}, '', url.toString());
+                }
+            } catch (e) {
+                try {
+                    window.location.hash = `room=${roomId}`;
+                } catch (err) {}
+            }
+        }
+
+        function setSyncBadge(text, colorType = 'emerald') {
+            const badge = document.getElementById('syncStatusBadge');
+            const dot = document.getElementById('liveDot');
+            if (!badge) return;
+            badge.textContent = text;
+            if (colorType === 'emerald') {
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+            } else if (colorType === 'amber') {
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+            } else {
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+            }
+        }
+
+        function updateConnectedPeersUI(totalDevices) {
+            const countEl = document.getElementById('connectedPeersCount');
+            if (countEl) {
+                countEl.textContent = totalDevices === 1 ? '1 جهاز (أنت)' : `${totalDevices} أجهزة متصلة 🔥`;
+            }
+        }
+
+        function buildStatePayload() {
+            stateVersion++;
+            return {
+                roomId: currentRoomId,
+                players: players,
+                currentTurnIndex: currentTurnIndex,
+                activeFilter: activeFilter,
+                currentDrawnCard: currentDrawnCard,
+                playedCount: playedCount,
+                usedCardIds: Array.from(usedCardIds),
+                customCards: customCards,
+                version: stateVersion,
+                peerCount: isRoomHost ? guestConnections.length + 1 : 2
+            };
+        }
+
+        function cleanupPeer() {
+            if (localChannel) {
+                try { localChannel.close(); } catch (e) {}
+                localChannel = null;
+            }
+            guestConnections.forEach(c => {
+                try { c.close(); } catch (e) {}
+            });
+            guestConnections = [];
+            if (hostConnection) {
+                try { hostConnection.close(); } catch (e) {}
+                hostConnection = null;
+            }
+            if (peer) {
+                try { peer.destroy(); } catch (e) {}
+                peer = null;
+            }
+            isRoomHost = false;
+        }
+
+        function initMultiplayer() {
+            currentRoomId = detectInitialRoomCode();
+            connectToPeerRoom(currentRoomId);
+        }
+
+        function connectToPeerRoom(roomCode) {
+            currentRoomId = (roomCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || generateRandomCode();
+
+            // Skip external WebSocket calls when running inside Canvas preview sandbox
+            if (isPreviewSandbox || isCanvasOrRestrictedSandbox()) {
+                enableLocalFallback(currentRoomId);
+                return;
+            }
+
+            if (typeof Peer === 'undefined') {
+                setSyncBadge('PeerJS غير متاح', 'rose');
+                return;
+            }
+
+            cleanupPeer();
+            updateRoomUrlDisplay(currentRoomId);
+            setSyncBadge('جاري الاتصال بالغرفة...', 'amber');
+            updateConnectedPeersUI(1);
+
+            const targetHostPeerId = PEER_PREFIX + currentRoomId;
+
+            // Step 1: Attempt to claim the deterministic Host Peer ID for this room code
+            let candidatePeer;
+            try {
+                candidatePeer = new Peer(targetHostPeerId, { debug: 0 });
+            } catch (err) {
+                enableLocalFallback(currentRoomId);
+                return;
+            }
+            peer = candidatePeer;
+
+            candidatePeer.on('open', () => {
+                if (isPreviewSandbox) return;
+                // No one else owns this room ID yet, so this device is the Host
+                isRoomHost = true;
+                document.getElementById('currentUserIdDisplay').textContent = `Host (${currentRoomId})`;
+                setSyncBadge('مضيف الغرفة (متصل) ●', 'emerald');
+                updateConnectedPeersUI(1);
+            });
+
+            candidatePeer.on('connection', (conn) => {
+                if (!isRoomHost) return;
+
+                conn.on('open', () => {
+                    guestConnections = guestConnections.filter(c => c.open && c.peer !== conn.peer);
+                    guestConnections.push(conn);
+                    const total = guestConnections.length + 1;
+                    updateConnectedPeersUI(total);
+                    setSyncBadge(`متصل (${total} لاعبين) ●`, 'emerald');
+                    showToast('🌐 انضم لاعب جديد إلى الغرفة!');
+
+                    // Immediately send full current game state to the newly joined player
+                    broadcastFromHost();
+                });
+
+                conn.on('data', (msg) => {
+                    if (!msg || typeof msg !== 'object') return;
+                    if (msg.type === 'STATE_UPDATE' && msg.state) {
+                        applySyncedRoomData(msg.state);
+                        // Relay updated state + peer count to all other connected guests
+                        broadcastFromHost(conn.peer);
+                    } else if (msg.type === 'REQUEST_SYNC') {
+                        conn.send({ type: 'STATE_SYNC', state: buildStatePayload() });
+                    }
+                });
+
+                conn.on('close', () => {
+                    guestConnections = guestConnections.filter(c => c.open && c.peer !== conn.peer);
+                    const total = guestConnections.length + 1;
+                    updateConnectedPeersUI(total);
+                    setSyncBadge(total > 1 ? `متصل (${total} لاعبين) ●` : 'مضيف الغرفة (متصل) ●', 'emerald');
+                    broadcastFromHost();
+                });
+            });
+
+            candidatePeer.on('error', (err) => {
+                if (isPreviewSandbox) return;
+                // If 'unavailable-id', a Host already exists for this room code -> join as Guest!
+                if (err && err.type === 'unavailable-id') {
+                    try { candidatePeer.destroy(); } catch (e) {}
+                    joinExistingHostAsGuest(targetHostPeerId);
+                } else {
+                    console.warn('Peer warning:', err);
+                    setSyncBadge('إعادة محاولة الاتصال...', 'amber');
+                }
+            });
+        }
+
+        function joinExistingHostAsGuest(targetHostPeerId) {
+            if (isPreviewSandbox) return;
+            isRoomHost = false;
+
+            let guestPeer;
+            try {
+                guestPeer = new Peer({ debug: 0 });
+            } catch (err) {
+                enableLocalFallback(currentRoomId);
+                return;
+            }
+            peer = guestPeer;
+
+            guestPeer.on('open', (myGuestId) => {
+                if (isPreviewSandbox) return;
+                document.getElementById('currentUserIdDisplay').textContent = myGuestId;
+                const conn = guestPeer.connect(targetHostPeerId, { reliable: true });
+                hostConnection = conn;
+
+                conn.on('open', () => {
+                    setSyncBadge('متصل بالغرفة مباشرة ●', 'emerald');
+                    conn.send({ type: 'REQUEST_SYNC' });
+                    showToast(`🌐 تم الاتصال بغرفة (${currentRoomId}) بنجاح!`);
+                });
+
+                conn.on('data', (msg) => {
+                    if (!msg || typeof msg !== 'object') return;
+                    if (msg.type === 'STATE_SYNC' && msg.state) {
+                        applySyncedRoomData(msg.state);
+                        if (msg.state.peerCount) {
+                            updateConnectedPeersUI(msg.state.peerCount);
+                            setSyncBadge(`متصل (${msg.state.peerCount} لاعبين) ●`, 'emerald');
+                        }
+                    }
+                });
+
+                conn.on('close', () => {
+                    if (isPreviewSandbox) return;
+                    setSyncBadge('انقطع اتصال المضيف - جاري الاستعادة...', 'amber');
+                    setTimeout(() => {
+                        if (!isPreviewSandbox && (!hostConnection || !hostConnection.open)) {
+                            connectToPeerRoom(currentRoomId);
+                        }
+                    }, 1800);
+                });
+
+                conn.on('error', () => {
+                    setSyncBadge('تعذر الوصول للمضيف', 'rose');
+                });
+            });
+
+            guestPeer.on('error', (err) => {
+                if (isPreviewSandbox) return;
+                console.warn('Guest peer error:', err);
+                setSyncBadge('تأكد من كود الغرفة أو الإنترنت', 'rose');
+            });
+        }
+
+        function broadcastFromHost(excludePeerId = null) {
+            if (!isRoomHost) return;
+            guestConnections = guestConnections.filter(c => c.open);
+            const payload = {
+                type: 'STATE_SYNC',
+                state: {
+                    ...buildStatePayload(),
+                    peerCount: guestConnections.length + 1
+                }
+            };
+            guestConnections.forEach(conn => {
+                if (conn.peer !== excludePeerId) {
+                    try { conn.send(payload); } catch (e) {}
+                }
+            });
+        }
+
+        function pushRoomState() {
+            if (isPreviewSandbox) {
+                if (localChannel) {
+                    try {
+                        localChannel.postMessage({
+                            type: 'STATE_SYNC',
+                            state: buildStatePayload()
+                        });
+                    } catch (e) {}
+                }
+                return;
+            }
+
+            if (isRoomHost) {
+                broadcastFromHost();
+            } else if (hostConnection && hostConnection.open) {
+                try {
+                    hostConnection.send({
+                        type: 'STATE_UPDATE',
+                        state: buildStatePayload()
+                    });
+                } catch (err) {
+                    console.error('Failed to send state to host:', err);
+                }
+            }
+        }
+
+        function applySyncedRoomData(data) {
+            if (Array.isArray(data.customCards)) {
+                customCards = data.customCards;
+                cards = [...customCards, ...initialCards];
+            }
+            if (Array.isArray(data.players) && data.players.length > 0) {
+                players = data.players;
+            }
+            if (typeof data.currentTurnIndex === 'number') {
+                currentTurnIndex = data.currentTurnIndex;
+            }
+            if (data.activeFilter && data.activeFilter !== activeFilter) {
+                activeFilter = data.activeFilter;
+                updateFilterButtonsUI(activeFilter);
+            }
+            if (typeof data.playedCount === 'number') {
+                playedCount = data.playedCount;
+                document.getElementById('playedCounter').textContent = `البطاقات المسحوبة في الجلسة: ${playedCount}`;
+            }
+            if (Array.isArray(data.usedCardIds)) {
+                usedCardIds = new Set(data.usedCardIds);
+            }
+
+            renderPlayers();
+            updateCounts();
+            renderGallery();
+
+            // Sync drawn card or deck view across all connected players
+            if (data.currentDrawnCard) {
+                const incomingKey = `${data.currentDrawnCard.id}_${data.playedCount}`;
+                const shouldFlip = incomingKey !== lastSyncedCardKey;
+                lastSyncedCardKey = incomingKey;
+                currentDrawnCard = data.currentDrawnCard;
+                renderActiveCardUI(currentDrawnCard, shouldFlip);
+            } else {
+                lastSyncedCardKey = '';
+                currentDrawnCard = null;
+                showDecksStageUI();
+            }
+        }
+
+        // Room Controls
+        function toggleRoomModal(show) {
+            const modal = document.getElementById('roomModal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function createNewRoom() {
+            const newCode = generateRandomCode();
+            players = [
+                { id: 1, name: 'اللاعب 1', score: 0, skips: 0 },
+                { id: 2, name: 'اللاعب 2', score: 0, skips: 0 }
+            ];
+            currentTurnIndex = 0;
+            currentDrawnCard = null;
+            playedCount = 0;
+            usedCardIds.clear();
+            customCards = [];
+            cards = [...initialCards];
+
+            renderPlayers();
+            showDecksStageUI();
+            updateCounts();
+            renderGallery();
+
+            connectToPeerRoom(newCode);
+            showToast(`✨ تم إنشاء غرفة جديدة بالكود: ${newCode}`);
+        }
+
+        function joinRoomFromInput() {
+            const input = document.getElementById('joinRoomInput');
+            const code = input.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (!code) {
+                showToast('الرجاء إدخال كود غرفة صحيح!');
+                return;
+            }
+            input.value = '';
+            toggleRoomModal(false);
+            connectToPeerRoom(code);
+        }
+
+        function copyInviteLink() {
+            let shareUrl = window.location.href;
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('room', currentRoomId);
+                shareUrl = url.toString();
+            } catch (e) {}
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = shareUrl;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.focus();
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`🔗 تم نسخ رابط الغرفة (${currentRoomId})! أرسله للاعبين للعب معاً`);
+            } catch (err) {
+                showToast(`كود الغرفة للمشاركة: ${currentRoomId}`);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // =========================================================================
+        // 4. INITIALIZATION & UI HELPERS
+        // =========================================================================
+        renderPlayers();
+        updateCounts();
+        renderGallery();
+        initMultiplayer();
+
+        function enterGame(mode) {
+            document.getElementById('ageModal').classList.add('hidden');
+            setFilter(mode);
+            showToast(mode === 'all' ? '🔥 تم تفعيل الحزمة الكاملة (248 بطاقة +18)' : '🎭 تم تفعيل الوضع المرح');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        function switchView(view) {
+            const playDiv = document.getElementById('viewPlay');
+            const deckDiv = document.getElementById('viewDeck');
+            const tabPlay = document.getElementById('tabPlay');
+            const tabDeck = document.getElementById('tabDeck');
+
+            if (view === 'play') {
+                playDiv.classList.remove('hidden');
+                deckDiv.classList.add('hidden');
+                tabPlay.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md transition';
+                tabDeck.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+            } else {
+                playDiv.classList.add('hidden');
+                deckDiv.classList.remove('hidden');
+                tabDeck.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md transition';
+                tabPlay.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+                renderGallery();
+            }
+        }
+
+        // =========================================================================
+        // 5. FILTERING & DECK COUNTS
+        // =========================================================================
+        function getFilteredCards(type = null) {
+            return cards.filter(c => {
+                const matchLevel = activeFilter === 'all' ? true : c.level === activeFilter;
+                const matchType = type ? c.type === type : true;
+                return matchLevel && matchType;
+            });
+        }
+
+        function updateFilterButtonsUI(filter) {
+            const styles = {
+                all: 'bg-white text-slate-950 font-extrabold shadow',
+                spicy: 'bg-rose-500 text-white font-extrabold shadow shadow-rose-500/30',
+                bold: 'bg-purple-500 text-white font-extrabold shadow shadow-purple-500/30',
+                fun: 'bg-cyan-400 text-slate-950 font-extrabold shadow shadow-cyan-400/30'
+            };
+            const inactive = {
+                all: 'bg-slate-800 text-slate-300 font-bold hover:bg-slate-700',
+                spicy: 'bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold hover:bg-rose-500/25',
+                bold: 'bg-purple-500/15 text-purple-300 border border-purple-500/30 font-bold hover:bg-purple-500/25',
+                fun: 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold hover:bg-cyan-500/25'
+            };
+
+            ['all', 'spicy', 'bold', 'fun'].forEach(key => {
+                const btn = document.getElementById('filter-' + key);
+                if (btn) {
+                    btn.className = `filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition ${key === filter ? styles[key] : inactive[key]}`;
+                }
+            });
+        }
+
+        function setFilter(filter) {
+            activeFilter = filter;
+            updateFilterButtonsUI(filter);
+            updateCounts();
+            renderGallery();
+            pushRoomState();
+        }
+
+        function updateCounts() {
+            const truthList = getFilteredCards('truth');
+            const dareList = getFilteredCards('dare');
+            document.getElementById('truthCountLabel').textContent = `${truthList.length} كرت`;
+            document.getElementById('dareCountLabel').textContent = `${dareList.length} كرت`;
+            document.getElementById('totalCardsBadge').textContent = truthList.length + dareList.length;
+        }
+
+        // =========================================================================
+        // 6. PLAYER MANAGEMENT (SYNCED)
+        // =========================================================================
+        function renderPlayers() {
+            const container = document.getElementById('playersList');
+            container.innerHTML = '';
+
+            if (players.length === 0) {
+                document.getElementById('currentTurnName').textContent = 'أضف لاعبين';
+                return;
+            }
+
+            if (currentTurnIndex >= players.length) currentTurnIndex = 0;
+            document.getElementById('currentTurnName').textContent = players[currentTurnIndex].name;
+
+            players.forEach((p, idx) => {
+                const isTurn = idx === currentTurnIndex;
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between p-3 rounded-2xl border transition ${
+                    isTurn 
+                        ? 'bg-gradient-to-l from-pink-500/20 to-indigo-500/15 border-pink-500/60 shadow-md' 
+                        : 'bg-slate-900/60 border-white/5 hover:border-white/15'
+                }`;
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 cursor-pointer flex-1" onclick="selectPlayerTurn(${idx})">
+                        <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${isTurn ? 'bg-pink-500 text-white' : 'bg-slate-800 text-slate-400'}">
+                            ${idx + 1}
+                        </span>
+                        <div>
+                            <span class="font-bold text-sm text-white block leading-tight">${escapeHtml(p.name)}</span>
+                            <span class="text-[11px] text-slate-400">انسحابات: ${p.skips}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-black">
+                            ${p.score} ★
+                        </span>
+                        ${players.length > 1 ? `<button onclick="removePlayer(${p.id})" class="text-slate-500 hover:text-rose-400 px-1.5 text-sm font-bold" title="حذف">✕</button>` : ''}
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function addPlayer(e) {
+            e.preventDefault();
+            const input = document.getElementById('playerInput');
+            const name = input.value.trim();
+            if (!name) return;
+            players.push({ id: Date.now(), name, score: 0, skips: 0 });
+            input.value = '';
+            renderPlayers();
+            pushRoomState();
+            showToast(`تمت إضافة "${name}" إلى الغرفة!`);
+        }
+
+        function removePlayer(id) {
+            players = players.filter(p => p.id !== id);
+            if (currentTurnIndex >= players.length) currentTurnIndex = 0;
+            renderPlayers();
+            pushRoomState();
+        }
+
+        function selectPlayerTurn(idx) {
+            currentTurnIndex = idx;
+            renderPlayers();
+            if (currentDrawnCard) {
+                document.getElementById('cardTargetPlayer').textContent = `للاعب: ${players[currentTurnIndex].name}`;
+            }
+            pushRoomState();
+        }
+
+        function nextTurn() {
+            if (players.length === 0) return;
+            currentTurnIndex = (currentTurnIndex + 1) % players.length;
+            renderPlayers();
+            pushRoomState();
+        }
+
+        function pickRandomPlayer() {
+            if (players.length < 2) return;
+            currentTurnIndex = Math.floor(Math.random() * players.length);
+            renderPlayers();
+            pushRoomState();
+            showToast(`🎯 الدور وقع بالقرعة على: ${players[currentTurnIndex].name}`);
+        }
+
+        function resetScores() {
+            players.forEach(p => { p.score = 0; p.skips = 0; });
+            renderPlayers();
+            pushRoomState();
+            showToast('تم تصفير نقاط جميع اللاعبين');
+        }
+
+        // =========================================================================
+        // 7. DRAWING & PLAYING CARDS (SYNCED ACROSS ALL DEVICES)
+        // =========================================================================
+        function levelBadgeLabel(level) {
+            if (level === 'spicy') return '🔥 صريح +18';
+            if (level === 'bold') return '⚡ جريء';
+            return '🎭 مرح';
+        }
+
+        function renderActiveCardUI(chosen, animateFlip = true) {
+            const front = document.getElementById('drawnCardFront');
+            const enTitle = document.getElementById('cardEnTitle');
+            const arTitle = document.getElementById('cardArTitle');
+
+            if (chosen.type === 'truth') {
+                front.className = 'card-face card-front p-2 shadow-[0_20px_50px_rgba(6,182,212,0.45)] bg-gradient-to-br from-cyan-400 via-blue-600 to-indigo-800';
+                enTitle.textContent = 'TRUTH';
+                arTitle.textContent = 'بطاقة صراحة';
+            } else {
+                front.className = 'card-face card-front p-2 shadow-[0_20px_50px_rgba(244,63,94,0.45)] bg-gradient-to-br from-rose-500 via-pink-600 to-orange-600';
+                enTitle.textContent = 'DARE';
+                arTitle.textContent = 'بطاقة جرأة';
+            }
+
+            document.getElementById('cardCategoryBadge').textContent = levelBadgeLabel(chosen.level);
+            document.getElementById('cardIconBox').textContent = chosen.icon || (chosen.type === 'truth' ? '👁️' : '🔥');
+            document.getElementById('cardPromptText').textContent = chosen.text;
+
+            const currentPlayerName = players[currentTurnIndex] ? players[currentTurnIndex].name : 'اللاعب الحالي';
+            document.getElementById('cardTargetPlayer').textContent = `الدور على: ${currentPlayerName}`;
+            document.getElementById('arenaPrompt').innerHTML = `البطاقة موجّهة الآن إلى <span class="text-white font-black underline decoration-pink-500">${escapeHtml(currentPlayerName)}</span>`;
+
+            document.getElementById('decksContainer').classList.add('hidden');
+            const stage = document.getElementById('activeCardStage');
+            stage.classList.remove('hidden');
+            stage.classList.add('flex');
+            document.getElementById('backToDecksBtn').classList.remove('hidden');
+
+            const card3D = document.getElementById('drawnCard3D');
+            if (animateFlip) {
+                card3D.classList.remove('flipped');
+                playTone('flip');
+                setTimeout(() => {
+                    card3D.classList.add('flipped');
+                }, 60);
+            } else {
+                card3D.classList.add('flipped');
+            }
+        }
+
+        function showDecksStageUI() {
+            document.getElementById('activeCardStage').classList.add('hidden');
+            document.getElementById('activeCardStage').classList.remove('flex');
+            document.getElementById('decksContainer').classList.remove('hidden');
+            document.getElementById('backToDecksBtn').classList.add('hidden');
+            const currentPlayerName = players[currentTurnIndex] ? players[currentTurnIndex].name : '';
+            document.getElementById('arenaPrompt').innerHTML = `دور <span class="text-pink-400 font-black">${escapeHtml(currentPlayerName)}</span> — اختر حزمة <span class="text-cyan-400 font-black">TRUTH</span> أو <span class="text-rose-400 font-black">DARE</span>!`;
+        }
+
+        function drawCard(type, specificCard = null) {
+            let chosen = specificCard;
+
+            if (!chosen) {
+                let pool = getFilteredCards(type);
+                if (pool.length === 0) {
+                    showToast('لا توجد بطاقات في هذا الفلتر، تم عرض الكل!');
+                    activeFilter = 'all';
+                    updateFilterButtonsUI('all');
+                    pool = getFilteredCards(type);
+                }
+
+                let unplayed = pool.filter(c => !usedCardIds.has(c.id));
+                if (unplayed.length === 0) {
+                    usedCardIds.clear();
+                    unplayed = pool;
+                }
+                chosen = unplayed[Math.floor(Math.random() * unplayed.length)];
+            }
+
+            usedCardIds.add(chosen.id);
+            currentDrawnCard = chosen;
+            playedCount++;
+            lastSyncedCardKey = `${chosen.id}_${playedCount}`;
+            document.getElementById('playedCounter').textContent = `البطاقات المسحوبة في الجلسة: ${playedCount}`;
+
+            renderActiveCardUI(chosen, true);
+            pushRoomState();
+        }
+
+        function drawRandomCard() {
+            const randomType = Math.random() < 0.5 ? 'truth' : 'dare';
+            drawCard(randomType);
+        }
+
+        function redrawSameType() {
+            if (!currentDrawnCard) return;
+            drawCard(currentDrawnCard.type);
+        }
+
+        function completeTurn(completed) {
+            if (players[currentTurnIndex]) {
+                if (completed) {
+                    players[currentTurnIndex].score += 1;
+                    playTone('win');
+                    showToast(`🔥 كفو! +1 نقطة لـ ${players[currentTurnIndex].name}`);
+                } else {
+                    players[currentTurnIndex].skips += 1;
+                    showToast(`🐔 انسحب ${players[currentTurnIndex].name}! نفّذوا عليه عقاباً جماعياً`);
+                }
+            }
+            if (players.length > 0) {
+                currentTurnIndex = (currentTurnIndex + 1) % players.length;
+            }
+            currentDrawnCard = null;
+            lastSyncedCardKey = '';
+            renderPlayers();
+            showDecksStageUI();
+            pushRoomState();
+        }
+
+        function backToDecks() {
+            currentDrawnCard = null;
+            lastSyncedCardKey = '';
+            showDecksStageUI();
+            pushRoomState();
+        }
+
+        // =========================================================================
+        // 8. VISUAL CARD PACK GALLERY
+        // =========================================================================
+        function setGalleryType(type) {
+            galleryTypeFilter = type;
+            document.getElementById('gType-all').className = type === 'all'
+                ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900'
+                : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300';
+            document.getElementById('gType-truth').className = type === 'truth'
+                ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-cyan-400 text-slate-950'
+                : 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+            document.getElementById('gType-dare').className = type === 'dare'
+                ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-500 text-white'
+                : 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+            renderGallery();
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('deckGalleryGrid');
+            const list = getFilteredCards(galleryTypeFilter === 'all' ? null : galleryTypeFilter);
+            grid.innerHTML = '';
+
+            list.forEach((card, index) => {
+                const isTruth = card.type === 'truth';
+                const gradient = isTruth
+                    ? 'from-cyan-500 via-blue-600 to-indigo-800 hover:shadow-cyan-500/30'
+                    : 'from-rose-500 via-pink-600 to-orange-600 hover:shadow-rose-500/30';
+
+                const el = document.createElement('div');
+                el.className = `group aspect-[3/4] rounded-[1.6rem] bg-gradient-to-br ${gradient} p-1.5 shadow-xl hover:-translate-y-1.5 transition duration-200 cursor-pointer`;
+                el.onclick = () => {
+                    switchView('play');
+                    drawCard(card.type, card);
+                };
+
+                el.innerHTML = `
+                    <div class="h-full w-full rounded-[1.3rem] border-2 border-white/35 card-pattern p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-en font-black text-xl tracking-wider text-white block leading-none">${isTruth ? 'TRUTH' : 'DARE'}</span>
+                                <span class="text-[11px] font-bold text-white/85">${isTruth ? 'صراحة' : 'جرأة'}</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-black/30 text-white border border-white/20">
+                                ${levelBadgeLabel(card.level)}
+                            </span>
+                        </div>
+
+                        <div class="my-auto text-center py-2">
+                            <div class="w-11 h-11 mx-auto mb-2.5 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-xl">
+                                ${card.icon}
+                            </div>
+                            <p class="text-sm sm:text-base font-extrabold text-white leading-relaxed">
+                                ${escapeHtml(card.text)}
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-between text-[10px] font-bold text-white/75 border-t border-white/20 pt-2.5">
+                            <span>#${index + 1}</span>
+                            <span class="group-hover:underline">العب هذه البطاقة ◀</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(el);
+            });
+        }
+
+        // =========================================================================
+        // 9. CUSTOM CARD CREATION (SYNCED WITH ROOM)
+        // =========================================================================
+        function toggleCustomModal(show) {
+            const modal = document.getElementById('customCardModal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function selectCustomType(type) {
+            customTypeSelection = type;
+            const tBtn = document.getElementById('typeTruthBtn');
+            const dBtn = document.getElementById('typeDareBtn');
+            if (type === 'truth') {
+                tBtn.className = 'py-2.5 rounded-xl font-bold border-2 border-cyan-400 bg-cyan-500/20 text-cyan-300 transition';
+                dBtn.className = 'py-2.5 rounded-xl font-bold border-2 border-slate-700 bg-slate-800/50 text-slate-400 transition';
+            } else {
+                dBtn.className = 'py-2.5 rounded-xl font-bold border-2 border-rose-500 bg-rose-500/20 text-rose-300 transition';
+                tBtn.className = 'py-2.5 rounded-xl font-bold border-2 border-slate-700 bg-slate-800/50 text-slate-400 transition';
+            }
+        }
+
+        function saveCustomCard() {
+            const textEl = document.getElementById('customText');
+            const levelEl = document.getElementById('customLevel');
+            const text = textEl.value.trim();
+
+            if (!text) {
+                showToast('الرجاء كتابة نص السؤال أو التحدي أولاً!');
+                return;
+            }
+
+            const icons = { spicy: '🔥', bold: '⚡', fun: '🎭' };
+            const newCard = {
+                id: Date.now(),
+                type: customTypeSelection,
+                level: levelEl.value,
+                icon: icons[levelEl.value] || '🃏',
+                text
+            };
+
+            customCards.unshift(newCard);
+            cards = [...customCards, ...initialCards];
+            textEl.value = '';
+            toggleCustomModal(false);
+            updateCounts();
+            renderGallery();
+            pushRoomState();
+            showToast('🃏 تمت إضافة بطاقتك ومزامنتها مع جميع اللاعبين!');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Expose handlers globally for inline HTML attributes
+        Object.assign(window, {
+            enterGame,
+            switchView,
+            setFilter,
+            addPlayer,
+            removePlayer,
+            selectPlayerTurn,
+            nextTurn,
+            pickRandomPlayer,
+            resetScores,
+            drawCard,
+            drawRandomCard,
+            redrawSameType,
+            completeTurn,
+            backToDecks,
+            setGalleryType,
+            toggleCustomModal,
+            selectCustomType,
+            saveCustomCard,
+            toggleRoomModal,
+            createNewRoom,
+            joinRoomFromInput,
+            copyInviteLink
+        });
+    </script>
+</body>
+</html>
