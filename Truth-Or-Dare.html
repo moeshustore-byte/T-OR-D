@@ -146,11 +146,16 @@
             <p class="text-slate-300 text-sm leading-relaxed mb-6">
                 تحتوي هذه اللعبة على مستويات متعددة تشمل بطاقات مرحة وعامة، بالإضافة إلى <span class="text-rose-400 font-bold">محتوى جنسي صريح وجريء (+18)</span> مخصص للبالغين والأزواج. يمكنك التحكم في مستوى الجرأة أو فلترة البطاقات في أي وقت من أعلى الشاشة.
             </p>
-            <div class="flex flex-col sm:flex-row gap-3">
-                <button onclick="enterGame('all')" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-orange-500 hover:brightness-110 text-white font-extrabold shadow-lg shadow-rose-500/30 transition active:scale-95">
-                    دخول بكامل الجرأة (+18) 🔥
-                </button>
-                <button onclick="enterGame('fun')" class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition active:scale-95 text-sm">
+            <div class="flex flex-col gap-2.5">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button onclick="enterGame('all')" class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-orange-500 hover:brightness-110 text-white font-extrabold shadow-lg shadow-rose-500/30 transition active:scale-95 text-sm">
+                        دخول بكامل الجرأة (+18) 🔥
+                    </button>
+                    <button onclick="enterGame('online')" class="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:brightness-110 text-white font-extrabold shadow-lg shadow-fuchsia-500/30 transition active:scale-95 text-sm">
+                        لعب أونلاين / عن بُعد (+18) 📱
+                    </button>
+                </div>
+                <button onclick="enterGame('fun')" class="w-full py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition active:scale-95 text-sm">
                     الوضع المرح فقط 🎭
                 </button>
             </div>
@@ -243,6 +248,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-400 mb-1.5">مستوى البطاقة</label>
                     <select id="customLevel" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-bold focus:outline-none focus:border-pink-500">
+                        <option value="online">📱 حار أونلاين / عن بُعد (+18)</option>
                         <option value="spicy">🔥 حار وصريح (+18)</option>
                         <option value="bold">⚡ جريء ومحرج</option>
                         <option value="fun">🎭 مرح وتحديات</option>
@@ -314,6 +320,9 @@
             <div class="flex flex-wrap items-center gap-2 flex-1 justify-end">
                 <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-950 shadow transition">
                     الكل (مختلط 🎲)
+                </button>
+                <button onclick="setFilter('online')" id="filter-online" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30 hover:bg-fuchsia-500/25 transition">
+                    📱 أونلاين عن بُعد (+18)
                 </button>
                 <button onclick="setFilter('spicy')" id="filter-spicy" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">
                     🔥 جنسي صريح (+18)
@@ -554,7 +563,7 @@
 
     <script>
         // =========================================================================
-        // 1. CARD DECK DATABASE (248 CARDS: 124 TRUTHS + 124 DARES)
+        // 1. CARD DECK DATABASE (308 CARDS: 124 TRUTHS + 184 DARES INCL. ONLINE +18)
         // =========================================================================
         const initialCards = [
             // --- ORIGINAL 48 CARDS ---
@@ -821,8 +830,77 @@
             { id: 297, type: 'dare', level: 'fun', icon: '🤨', text: 'احكِ نكتة سخيفة جدًا ثم اضحك عليها بهستيريا لمدة 15 ثانية لوحدك!' },
             { id: 298, type: 'dare', level: 'fun', icon: '🐢', text: 'نفّذ كل حركاتك وكلامك بالتصوير البطيء جدًا (Slow Motion) لمدة دقيقة!' },
             { id: 299, type: 'dare', level: 'fun', icon: '🎩', text: 'قدّم خدعة سحرية فاشلة ومرتجلة أمام الجميع بكل ثقة وجدية!' },
-            { id: 300, type: 'dare', level: 'fun', icon: '🥳', text: 'قف وصفّق لنفسك بحرارة وألقِ خطاب تتويج قصير كأنك فزت بجائزة الأوسكار!' }
+            { id: 300, type: 'dare', level: 'fun', icon: '🥳', text: 'قف وصفّق لنفسك بحرارة وألقِ خطاب تتويج قصير كأنك فزت بجائزة الأوسكار!' },
+
+            // =====================================================================
+            // +60 NEW DISTANT / ONLINE SPICY DARES (+18) (IDs 301 - 360)
+            // =====================================================================
+            { id: 301, type: 'dare', level: 'spicy', online: true, icon: '🎙️', text: 'سجّل رسالة صوتية الآن تتنفس فيها بعمق وحرارة مع همس اسم الشريك وآهة خفيفة في نهايتها وأرسلها له!' },
+            { id: 302, type: 'dare', level: 'spicy', online: true, icon: '📸', text: 'التقط صورة "مشاهدة لمرة واحدة" (View Once) لرقبتك وعظمة الترقوة بزاوية مغرية جدًا وأرسلها الآن!' },
+            { id: 303, type: 'dare', level: 'spicy', online: true, icon: '📹', text: 'افتح الكاميرا لمدة 20 ثانية ومرّر أصابعك ببطء شديد من شفتيك نزولاً إلى رقبتك وصدرك مع نظرة عين جريئة.' },
+            { id: 304, type: 'dare', level: 'spicy', online: true, icon: '🔥', text: 'أرسل رسالة نصية صريحة من 3 أسطر تصف فيها بالضبط كيف ستجرد الشريك من ملابسه لو كان أمامك الآن.' },
+            { id: 305, type: 'dare', level: 'spicy', online: true, icon: '👙', text: 'أرسل صورة سريعة (View Once) تكشف فيها عن طرف أو لون ملابسك الداخلية الحالية بدون إظهار الوجه!' },
+            { id: 306, type: 'dare', level: 'spicy', online: true, icon: '🫦', text: 'افتح الكاميرا وعضّ شفتك السفلية ببطء مع غمزة مثيرة بينما تنظر مباشرة في العدسة لمدة 10 ثوانٍ.' },
+            { id: 307, type: 'dare', level: 'spicy', online: true, icon: '🎧', text: 'اتصل صوتيًا بالشريك لمدة دقيقة كاملة، ويُمنع عليك التحدث بصوت عادي—فقط همس جريء وأنفاس قريبة من المايك!' },
+            { id: 308, type: 'dare', level: 'spicy', online: true, icon: '🧊', text: 'أحضر مكعب ثلج وافتح الكاميرا (أو صوّر فيديو قصير) وأنت تمرره ببطء على شفتيك ورقبتك وصدرك!' },
+            { id: 309, type: 'dare', level: 'spicy', online: true, icon: '👕', text: 'اخلع قطعة ملابس علوية الآن خلف الشاشة، وأرسل صورة للقطعة المخلوعة كدليل للشريك!' },
+            { id: 310, type: 'dare', level: 'spicy', online: true, icon: '😈', text: 'سلّم السيطرة للشريك لمدة 60 ثانية عبر المكالمة: نفّذ بيديك على جسدك أي مكان يطلب منك لمسه الآن!' },
+            { id: 311, type: 'dare', level: 'spicy', online: true, icon: '📱', text: 'أرسل رسالة صوتية مدتها 15 ثانية تقلّد فيها صوتك الحقيقي وأنت على وشك الوصول لقمة النشوة!' },
+            { id: 312, type: 'dare', level: 'spicy', online: true, icon: '🪞', text: 'قف أمام المرآة والتقط صورة مغرية تُظهر منحنيات جسدك بوضوح (View Once) وأرسلها للشريك فورًا.' },
+            { id: 313, type: 'dare', level: 'spicy', online: true, icon: '👅', text: 'صوّر مقطع فيديو قصير (5 ثوانٍ) وأنت تلعق شفتيك ببطء أو تتناول قطعة فاكهة/حلوى بطريقة مغرية جدًا.' },
+            { id: 314, type: 'dare', level: 'spicy', online: true, icon: '🛏️', text: 'استلقِ على سريرك الآن وأرسل صورة من زاويتك الشخصية (POV) تُظهر فخذيك أو استلقاءك بوضع مثير.' },
+            { id: 315, type: 'dare', level: 'spicy', online: true, icon: '🔞', text: 'اكتب للشريك في الشات أجرأ كلمة أو جملة جنسية صريحة (Dirty Talk) تتمنى لو يهمس بها في أذنك الليلة.' },
+            { id: 316, type: 'dare', level: 'spicy', online: true, icon: '💃', text: 'ثبّت هاتفك وافتح الكاميرا لتقديم رقصة تمايل مغرية بخصرك وجسدك لمدة 25 ثانية للشريك فقط!' },
+            { id: 317, type: 'dare', level: 'spicy', online: true, icon: '🤲', text: 'أغمض عينيك في مكالمة صوتية وصف للشريك بالتفصيل الممل أين تضع يديك الآن على جسدك وكيف تتحرك.' },
+            { id: 318, type: 'dare', level: 'spicy', online: true, icon: '💋', text: 'قبّل كاميرا الهاتف قبلة بطيئة ورطبة بحيث تترك أثر شفتيك، أو صوّر قبلة هوائية حارة جدًا عن قرب!' },
+            { id: 319, type: 'dare', level: 'spicy', online: true, icon: '⚡', text: 'فكّ أول ثلاثة أزرار من قميصك (أو ارفع طرف ملابسك قليلاً) وأرسل صورة خاطفة خلال 30 ثانية!' },
+            { id: 320, type: 'dare', level: 'spicy', online: true, icon: '🕯️', text: 'ضع قليلاً من اللوشن أو الزيت على يديك وافتح الكاميرا وأنت تدلّك رقبتك أو فخذك ببطء وإثارة.' },
+            { id: 321, type: 'dare', level: 'spicy', online: true, icon: '🎙️', text: 'أرسل فويس نوت تحكي فيه سيناريو خيالي مدته 30 ثانية عن أول 5 دقائق ستجمعكما وحدكما في غرفة مغلقة!' },
+            { id: 322, type: 'dare', level: 'spicy', online: true, icon: '🍑', text: 'التقط صورة جريئة من الخلف أو الجانب تبرز أجمل تفصيلة في قوامك وأرسلها كصورة مؤقتة للشريك!' },
+            { id: 323, type: 'dare', level: 'spicy', online: true, icon: '⛓️', text: 'العب دور الخاضع لمدة جولتين كاملتين: يجب أن تبدأ كل رسالة أو إجابة بلقب مثير يختاره لك الشريك الآن!' },
+            { id: 324, type: 'dare', level: 'spicy', online: true, icon: '💦', text: 'بلّل شفتيك أو رقبتك بقليل من الماء والتقط صورة قريبة (Close-up) فائقة الإغراء وأرسلها في الشات!' },
+            { id: 325, type: 'dare', level: 'spicy', online: true, icon: '📹', text: 'في مكالمة الفيديو: اخلع قطعة ملابس واحدة ببطء شديد خارج إطار الكاميرا ثم ارمها أمام العدسة!' },
+            { id: 326, type: 'dare', level: 'spicy', online: true, icon: '🔥', text: 'اعترف الآن برسالة صوتية صريحة: إلى أي درجة تشعر بالإثارة الجسدية في هذه اللحظة من 1 إلى 10؟ وما السبب؟' },
+            { id: 327, type: 'dare', level: 'spicy', online: true, icon: '🩳', text: 'تخلّص من بنطالك الآن وأكمل اللعب عن بُعد بملابسك الداخلية والقميص فقط، وأرسل صورة لركبتيك كإثبات!' },
+            { id: 328, type: 'dare', level: 'spicy', online: true, icon: '🫦', text: 'مرّر يدك تحت ملابسك لمدة 20 ثانية أثناء فتح المايكروفون فقط ليسمع الشريك صوت أنفاسك دون رؤية شيء!' },
+            { id: 329, type: 'dare', level: 'spicy', online: true, icon: '📸', text: 'دع الشريك يختار جزءًا محددًا من جسدك الآن، وعليك تصويره عن قرب وإرساله كصورة مشاهدة لمرة واحدة!' },
+            { id: 330, type: 'dare', level: 'spicy', online: true, icon: '🎭', text: 'تقمّص في مكالمة صوتية لمدة دقيقة دور غريب جريء يتصل بالشريك في منتصف الليل لإغوائه بكلام ساخن.' },
+            { id: 331, type: 'dare', level: 'spicy', online: true, icon: '👅', text: 'أرسل رسالة صوتية تصف فيها بجرأة تامة كيف ستستخدم لسانك وشفتيك لإمتاع الشريك من الرقبة حتى الفخذين.' },
+            { id: 332, type: 'dare', level: 'spicy', online: true, icon: '👙', text: 'افتح خزانتك الآن وصوّر للشريك أكثر قطعة ملابس داخلية أو ملابس نوم مثيرة تملكها وتعده بارتدائها له!' },
+            { id: 333, type: 'dare', level: 'spicy', online: true, icon: '🔥', text: 'ضع الهاتف على جسدك (صدرك أو بطنك) وسجّل رسالة صوتية ليتخيل الشريك قربه والتصاقه بك مع همسة مثيرة.' },
+            { id: 334, type: 'dare', level: 'spicy', online: true, icon: '👀', text: 'افتح الكاميرا واجلس بوضعية جريئة ومغرية يختارها ويوجهك إليها الشريك مباشرة لمدة 20 ثانية!' },
+            { id: 335, type: 'dare', level: 'spicy', online: true, icon: '💌', text: 'اكتب "عقد رغبة" من 3 وعود جنسية جريئة وأرسله للشريك في الشات لتلتزم بتنفيذه في أول لقاء حقيقي بينكما!' },
+            { id: 336, type: 'dare', level: 'spicy', online: true, icon: '🍓', text: 'امصص إصبعك ببطء أمام الكاميرا لمدة 8 ثوانٍ مع الحفاظ على تواصل بصري مباشر ومغري مع العدسة!' },
+            { id: 337, type: 'dare', level: 'spicy', online: true, icon: '🔞', text: 'أرسل للشريك اسم أو وصف الوضعية الجنسية الأكثر جموحًا التي تتخيلكما فيها الآن بالتفصيل الصريح!' },
+            { id: 338, type: 'dare', level: 'spicy', online: true, icon: '🎧', text: 'قل للشريك في تسجيل صوتي بطيء ومثير 5 أشياء في جسده تشتاق للمسها وتقبيلها بجنون الآن.' },
+            { id: 339, type: 'dare', level: 'spicy', online: true, icon: '📸', text: 'التقط صورة في إضاءة خافتة جدًا أو على ضوء الشاشة فقط تبرز ملامح جسدك بشكل ظلي مثير (Silhouette)!' },
+            { id: 340, type: 'dare', level: 'spicy', online: true, icon: '😈', text: 'امنح الشريك حق طرح سؤالين جنسيين إضافيين خارج الدور الآن عبر المايك، ويجب أن تجيب بأدق التفاصيل!' },
+            { id: 341, type: 'dare', level: 'spicy', online: true, icon: '🛏️', text: 'تمدّد على بطنك على السرير وافتح الكاميرا من الخلف أو الأعلى وأنت تحرك قدميك بدلال وإغراء لمدة 15 ثانية.' },
+            { id: 342, type: 'dare', level: 'spicy', online: true, icon: '🫦', text: 'صوّر شفتيك عن قرب شديد وأنت تهمس بكلمة "أريدك الآن" بدون صوت، ودع الشريك يقرأ حركة شفتيك!' },
+            { id: 343, type: 'dare', level: 'spicy', online: true, icon: '🔥', text: 'ارفع قميصك ببطء أمام الكاميرا حتى يظهر خصرك وبطنك لمدة 10 ثوانٍ ثم أنزله بابتسامة مشاغبة!' },
+            { id: 344, type: 'dare', level: 'spicy', online: true, icon: '🎙️', text: 'سجّل فويس نوت تعدّ فيه من 1 إلى 10 بصوت يزداد إثارة وهمسًا وآهات مع كل رقم تصل إليه!' },
+            { id: 345, type: 'dare', level: 'spicy', online: true, icon: '🤲', text: 'عانق وسادتك بقوة أمام الكاميرا وتصرّف لمدة 20 ثانية وكأنها جسد الشريك بين يديك!' },
+            { id: 346, type: 'dare', level: 'spicy', online: true, icon: '💦', text: 'صف للشريك في رسالة نصية ساخنة كيف يبدو جسدك الآن وما الذي تشعر به تحت ملابسك بسبب هذه اللعبة.' },
+            { id: 347, type: 'dare', level: 'spicy', online: true, icon: '📹', text: 'قرّب وجهك ورقبتك جدًا من الكاميرا ودع الشريك يخبرك أين يتمنى أن يقبّلك أو يترك علامة (Hickey) الآن!' },
+            { id: 348, type: 'dare', level: 'spicy', online: true, icon: '⛓️', text: 'ضع يديك خلف رأسك أمام الكاميرا وابقَ ثابتًا لمدة 20 ثانية بينما يتغزل الشريك بجسدك بحرية كاملة!' },
+            { id: 349, type: 'dare', level: 'spicy', online: true, icon: '👕', text: 'بدّل ملابسك الحالية الآن إلى أكثر لبس مريح وخفيف أو شفاف لديك وأرسل صورة سريعة للإطلالة الجديدة!' },
+            { id: 350, type: 'dare', level: 'spicy', online: true, icon: '👅', text: 'أرسل فويس نوت تهمس فيه بأكثر جملة جريئة تجعل الشريك يشتعل شوقًا ولا يستطيع النوم الليلة!' },
+            { id: 351, type: 'dare', level: 'spicy', online: true, icon: '📸', text: 'التقط صورة ليدك وهي تمسك بفخذك أو خصرك بقوة وإغراء (View Once) وأرسلها للشريك مع رمز 🔥!' },
+            { id: 352, type: 'dare', level: 'spicy', online: true, icon: '🍷', text: 'اشرب رشفة ماء ببطء أمام الكاميرا ودع قطرة تنزل على شفتك أو ذقنك وامسحها بإصبعك بإغراء متعمّد.' },
+            { id: 353, type: 'dare', level: 'spicy', online: true, icon: '🔞', text: 'وجّه الشريك صوتيًا لمدة 45 ثانية: اطلب منه كيف يجلس وأين يضع يديه الآن عبر المكالمة!' },
+            { id: 354, type: 'dare', level: 'spicy', online: true, icon: '💋', text: 'أرسل 3 رسائل متتالية، في كل رسالة تفصيلة جنسية صريحة جديدة تريد تجربتها مع الشريك في السرير!' },
+            { id: 355, type: 'dare', level: 'spicy', online: true, icon: '🔥', text: 'افتح الكاميرا مع إطفاء ضوء الغرفة وتشغيل فلاش خافت أو ضوء جانبي، واستعرض ملامحك وجسدك لـ 15 ثانية.' },
+            { id: 356, type: 'dare', level: 'spicy', online: true, icon: '🎧', text: 'سجّل رسالة صوتية تبدأ بضحكة خافتة مغرية ثم همس صريح بما تتخيل أن يفعله الشريك بك الآن.' },
+            { id: 357, type: 'dare', level: 'spicy', online: true, icon: '🩳', text: 'اخلع الجوارب أو أي قطعة إضافية، وصوّر ساقيك حافيتين بوضعية استرخاء مغرية على السرير!' },
+            { id: 358, type: 'dare', level: 'spicy', online: true, icon: '🫦', text: 'دلّك شفتيك بأصابعك أمام الكاميرا ببطء بينما يصف لك الشريك كيف يريد تقبيلك الآن!' },
+            { id: 359, type: 'dare', level: 'spicy', online: true, icon: '😈', text: 'اختر عقابًا بصريًا جريئًا (صورة مؤقتة أو حركة على الكاميرا) ونفّذه طواعية لمفاجأة الشريك وإشعال الجو!' },
+            { id: 360, type: 'dare', level: 'spicy', online: true, icon: '🔥', text: 'اختم هذا الدور بمكالمة فيديو أو صوت ساخنة لمدة دقيقة كاملة تتبادلان فيها أجرأ الغزل والوعود الحميمية!' }
         ];
+
+        // IDs of pre-existing spicy dares that also work 100% remotely / online
+        const REMOTE_COMPATIBLE_DARE_IDS = new Set([
+            30, 38, 42, 44, 46, 202, 212, 213, 222, 229, 232, 235, 238, 247
+        ]);
 
         // =========================================================================
         // 2. GAME & PEERJS (WEBRTC) MULTIPLAYER SYNC STATE
@@ -1427,6 +1505,40 @@
         // =========================================================================
         // 4. INITIALIZATION & UI HELPERS
         // =========================================================================
+        let toastTimeout = null;
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+            if (!toast || !toastText) return;
+            toastText.textContent = message;
+            toast.classList.remove('hidden');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        function switchView(view) {
+            const viewPlay = document.getElementById('viewPlay');
+            const viewDeck = document.getElementById('viewDeck');
+            const tabPlay = document.getElementById('tabPlay');
+            const tabDeck = document.getElementById('tabDeck');
+
+            if (view === 'deck') {
+                viewPlay.classList.add('hidden');
+                viewDeck.classList.remove('hidden');
+                tabDeck.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md transition';
+                tabPlay.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+                renderGallery();
+            } else {
+                viewDeck.classList.add('hidden');
+                viewPlay.classList.remove('hidden');
+                tabPlay.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md transition';
+                tabDeck.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+            }
+        }
+
         renderPlayers();
         updateCounts();
         renderGallery();
@@ -1437,48 +1549,38 @@
             // Only change & broadcast filter if we are the Host (avoid overwriting Host state when a Guest clicks enter)
             if (isRoomHost || (!hostConnection && !peer)) {
                 setFilter(mode);
-            } else if (mode === 'fun' && activeFilter === 'all') {
+            } else if (mode !== 'all' && activeFilter === 'all') {
                 setFilter(mode);
             }
-            showToast(mode === 'all' ? '🔥 تم تفعيل الحزمة الكاملة (248 بطاقة +18)' : '🎭 تم تفعيل الوضع المرح');
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastText').textContent = msg;
-            toast.classList.remove('hidden');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2800);
-        }
-
-        function switchView(view) {
-            const playDiv = document.getElementById('viewPlay');
-            const deckDiv = document.getElementById('viewDeck');
-            const tabPlay = document.getElementById('tabPlay');
-            const tabDeck = document.getElementById('tabDeck');
-
-            if (view === 'play') {
-                playDiv.classList.remove('hidden');
-                deckDiv.classList.add('hidden');
-                tabPlay.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md transition';
-                tabDeck.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+            if (mode === 'online') {
+                showToast('📱 تم تفعيل حزمة اللعب عن بُعد / أونلاين (+18)');
+            } else if (mode === 'all') {
+                showToast(`🔥 تم تفعيل الحزمة الكاملة (${cards.length} بطاقة +18)`);
             } else {
-                playDiv.classList.add('hidden');
-                deckDiv.classList.remove('hidden');
-                tabDeck.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md transition';
-                tabPlay.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
-                renderGallery();
+                showToast('🎭 تم تفعيل الوضع المرح');
             }
         }
 
         // =========================================================================
         // 5. FILTERING & DECK COUNTS
         // =========================================================================
+        function isOnlineFriendlySpicyCard(card) {
+            if (card.online || card.level === 'online') return true;
+            if (card.type === 'truth' && card.level === 'spicy') return true;
+            if (card.type === 'dare' && REMOTE_COMPATIBLE_DARE_IDS.has(card.id)) return true;
+            return false;
+        }
+
         function getFilteredCards(type = null) {
             return cards.filter(c => {
-                const matchLevel = activeFilter === 'all' ? true : c.level === activeFilter;
+                let matchLevel = true;
+                if (activeFilter === 'online') {
+                    matchLevel = isOnlineFriendlySpicyCard(c);
+                } else if (activeFilter === 'spicy') {
+                    matchLevel = c.level === 'spicy' || c.level === 'online';
+                } else if (activeFilter !== 'all') {
+                    matchLevel = c.level === activeFilter;
+                }
                 const matchType = type ? c.type === type : true;
                 return matchLevel && matchType;
             });
@@ -1487,18 +1589,20 @@
         function updateFilterButtonsUI(filter) {
             const styles = {
                 all: 'bg-white text-slate-950 font-extrabold shadow',
+                online: 'bg-fuchsia-500 text-white font-extrabold shadow shadow-fuchsia-500/30',
                 spicy: 'bg-rose-500 text-white font-extrabold shadow shadow-rose-500/30',
                 bold: 'bg-purple-500 text-white font-extrabold shadow shadow-purple-500/30',
                 fun: 'bg-cyan-400 text-slate-950 font-extrabold shadow shadow-cyan-400/30'
             };
             const inactive = {
                 all: 'bg-slate-800 text-slate-300 font-bold hover:bg-slate-700',
+                online: 'bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30 font-bold hover:bg-fuchsia-500/25',
                 spicy: 'bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold hover:bg-rose-500/25',
                 bold: 'bg-purple-500/15 text-purple-300 border border-purple-500/30 font-bold hover:bg-purple-500/25',
                 fun: 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold hover:bg-cyan-500/25'
             };
 
-            ['all', 'spicy', 'bold', 'fun'].forEach(key => {
+            ['all', 'online', 'spicy', 'bold', 'fun'].forEach(key => {
                 const btn = document.getElementById('filter-' + key);
                 if (btn) {
                     btn.className = `filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition ${key === filter ? styles[key] : inactive[key]}`;
@@ -1620,7 +1724,8 @@
         // =========================================================================
         // 7. DRAWING & PLAYING CARDS (SYNCED ACROSS ALL DEVICES)
         // =========================================================================
-        function levelBadgeLabel(level) {
+        function levelBadgeLabel(level, isOnline = false) {
+            if (isOnline || level === 'online') return '📱 عن بُعد +18';
             if (level === 'spicy') return '🔥 صريح +18';
             if (level === 'bold') return '⚡ جريء';
             return '🎭 مرح';
@@ -1641,7 +1746,7 @@
                 arTitle.textContent = 'بطاقة جرأة';
             }
 
-            document.getElementById('cardCategoryBadge').textContent = levelBadgeLabel(chosen.level);
+            document.getElementById('cardCategoryBadge').textContent = levelBadgeLabel(chosen.level, chosen.online);
             document.getElementById('cardIconBox').textContent = chosen.icon || (chosen.type === 'truth' ? '👁️' : '🔥');
             document.getElementById('cardPromptText').textContent = chosen.text;
 
@@ -1787,7 +1892,7 @@
                                 <span class="text-[11px] font-bold text-white/85">${isTruth ? 'صراحة' : 'جرأة'}</span>
                             </div>
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-black/30 text-white border border-white/20">
-                                ${levelBadgeLabel(card.level)}
+                                ${levelBadgeLabel(card.level, card.online)}
                             </span>
                         </div>
 
@@ -1847,11 +1952,13 @@
                 return;
             }
 
-            const icons = { spicy: '🔥', bold: '⚡', fun: '🎭' };
+            const icons = { online: '📱', spicy: '🔥', bold: '⚡', fun: '🎭' };
+            const isOnlineLevel = levelEl.value === 'online';
             const newCard = {
                 id: Date.now(),
                 type: customTypeSelection,
-                level: levelEl.value,
+                level: isOnlineLevel ? 'spicy' : levelEl.value,
+                online: isOnlineLevel,
                 icon: icons[levelEl.value] || '🃏',
                 text
             };
